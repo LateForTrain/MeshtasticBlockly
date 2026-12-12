@@ -23,6 +23,10 @@ export const toolbox = {
           kind: 'block',
           type: 'get_backend_status',
         },
+        {
+          kind: 'block',
+          type: 'get_local_node',
+        },
       ],
     },
     {

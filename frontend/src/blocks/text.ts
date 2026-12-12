@@ -1,3 +1,4 @@
+
 /**
  * @license
  * Copyright 2023 Google LLC
@@ -6,10 +7,6 @@
 
 import * as Blockly from 'blockly/core';
 
-// Create a custom block called 'add_text' that adds
-// text to the output div on the sample app.
-// This is just an example and you should replace this with your
-// own custom blocks.
 const addText = {
   type: 'add_text',
   message0: 'Add text %1',
@@ -23,7 +20,7 @@ const addText = {
   previousStatement: null,
   nextStatement: null,
   colour: 160,
-  tooltip: '',
+  tooltip: 'Display text in the output panel.',
   helpUrl: '',
 };
 
@@ -37,10 +34,18 @@ const getBackendStatus = {
   helpUrl: '',
 };
 
-// Create the block definitions for the JSON-only blocks.
-// This does not register their definitions with Blockly.
-// This file has no side effects!
+const getLocalNode = {
+  type: 'get_local_node',
+  message0: 'Get local node information',
+  output: null,
+  colour: 210,
+  tooltip: 'Retrieve information about the connected local Meshtastic node.',
+  helpUrl: '',
+};
+
 export const blocks = Blockly.common.createBlockDefinitionsFromJsonArray([
   addText,
   getBackendStatus,
+  getLocalNode,
 ]);
+

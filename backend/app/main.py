@@ -1,16 +1,36 @@
 
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health
+from app.api import health, node
+from app.services.node_service import node_service
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Manage the Meshtastic connection during application lifetime."""
+
+    logging.info("Starting MeshtasticBlockly backend...")
+
+    await node_service.start()
+
+    yield
+
+    logging.info("Stopping MeshtasticBlockly backend...")
+
+    await node_service.stop()
+
 
 app = FastAPI(
     title="MeshtasticBlockly API",
     description="Local backend for the MeshtasticBlockly application.",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
-# Allow the local Blockly frontend to communicate with this backend.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -22,8 +42,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Register API routes.
 app.include_router(health.router)
+app.include_router(node.router)
 
 
 @app.get("/")

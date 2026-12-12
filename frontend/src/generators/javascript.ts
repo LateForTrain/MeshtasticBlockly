@@ -21,3 +21,7 @@ forBlock['add_text'] = function (
 forBlock['get_backend_status'] = function () {
   return 'addText(getBackendStatus());\n';
 };
+
+forBlock['get_local_node'] = function () {
+  return ['JSON.parse(getLocalNode())', Order.FUNCTION_CALL];
+};

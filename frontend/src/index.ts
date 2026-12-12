@@ -41,6 +41,7 @@ const STEPS_PER_BATCH = 1000;
 const MAX_TOTAL_STEPS = 2_000_000;
 
 const BACKEND_HEALTH_URL = 'http://127.0.0.1:8000/health';
+const BACKEND_NODE_URL = 'http://127.0.0.1:8000/node/local';
 
 let interpreter: Interpreter | null = null;
 let executionTimer: number | undefined;
@@ -109,12 +110,22 @@ const initialiseInterpreter = (
 ) => {
   // Display text in the application output panel.
   const addText = activeInterpreter.createNativeFunction((value: unknown) => {
-    appendOutput(String(value ?? ''));
+    const interpreterWithConversion = activeInterpreter as unknown as {
+      pseudoToNative: (value: unknown) => unknown;
+    };
+
+    const nativeValue = interpreterWithConversion.pseudoToNative(value);
+
+    if (nativeValue !== null && typeof nativeValue === 'object') {
+      appendOutput(JSON.stringify(nativeValue, null, 2));
+    } else {
+      appendOutput(String(nativeValue ?? ''));
+    }
   });
 
   activeInterpreter.setProperty(globalObject, 'addText', addText);
 
-  // Check the backend using a controlled asynchronous function.
+  // Check whether the backend is running.
   const getBackendStatus = activeInterpreter.createAsyncFunction(
     (callback: (value: unknown) => void) => {
       waitingForAsyncCall = true;
@@ -123,7 +134,6 @@ const initialiseInterpreter = (
       activeRequestController = controller;
 
       const completeRequest = (message: string) => {
-        // Ignore responses from stopped or replaced programs.
         if (interpreter !== activeInterpreter || !waitingForAsyncCall) {
           return;
         }
@@ -131,7 +141,6 @@ const initialiseInterpreter = (
         waitingForAsyncCall = false;
         activeRequestController = null;
 
-        // Resume the interpreted program with the returned text.
         callback(message);
 
         executionTimer = window.setTimeout(runBatch, 0);
@@ -175,6 +184,68 @@ const initialiseInterpreter = (
     globalObject,
     'getBackendStatus',
     getBackendStatus,
+  );
+
+  // Retrieve local Meshtastic node information.
+  const getLocalNode = activeInterpreter.createAsyncFunction(
+    (callback: (value: unknown) => void) => {
+      waitingForAsyncCall = true;
+
+      const controller = new AbortController();
+      activeRequestController = controller;
+
+      const completeRequest = (data: unknown) => {
+        if (interpreter !== activeInterpreter || !waitingForAsyncCall) {
+          return;
+        }
+
+        waitingForAsyncCall = false;
+        activeRequestController = null;
+
+        // JS-Interpreter's async bridge returns a primitive string.
+        // The Blockly generator parses this string into an object.
+        callback(JSON.stringify(data));
+
+        executionTimer = window.setTimeout(runBatch, 0);
+      };
+
+      fetch(BACKEND_NODE_URL, {
+        method: 'GET',
+        signal: controller.signal,
+      })
+        .then(async (response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data: unknown = await response.json();
+
+          completeRequest(data);
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+
+          const detail = error instanceof Error
+            ? error.message
+            : String(error);
+
+          completeRequest({
+            connected: false,
+            node: null,
+            metrics: null,
+            error: {
+              code: 'BACKEND_REQUEST_FAILED',
+              message: detail,
+            },
+          });
+        });
+    },
+  );
+
+  activeInterpreter.setProperty(
+    globalObject,
+    'getLocalNode',
+    getLocalNode,
   );
 };
 
