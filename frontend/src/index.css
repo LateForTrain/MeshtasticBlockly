@@ -1,0 +1,160 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+}
+
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #d5d5d5;
+  background: #f5f5f5;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.control-button {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 1px solid #b8b8b8;
+  border-radius: 5px;
+  background: #fff;
+  color: #222;
+  cursor: pointer;
+}
+
+.control-button:hover:not(:disabled) {
+  background: #ededed;
+}
+
+.control-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.run-button {
+  border-color: #278344;
+  background: #2f9950;
+  color: #fff;
+}
+
+.run-button:hover:not(:disabled) {
+  background: #267d41;
+}
+
+.secondary-button {
+  background: #fff;
+}
+
+#mainContent {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+#blocklyDiv {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+
+#sidePane {
+  display: flex;
+  flex: 0 0 340px;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 45%;
+  border-left: 1px solid #d5d5d5;
+  background: #fafafa;
+}
+
+#codePane,
+#outputPane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px;
+}
+
+#codePane {
+  flex: 1 1 65%;
+  border-bottom: 1px solid #d5d5d5;
+}
+
+#codePane[hidden] {
+  display: none;
+}
+
+#outputPane {
+  flex: 1 1 auto;
+}
+
+#codePane h2,
+#outputPane h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#generatedCode {
+  flex: 1;
+  min-height: 100px;
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: 4px;
+  background: #f0eee9;
+  color: #222;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+
+#output {
+  overflow: auto;
+  color: #444;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  #toolbar {
+    flex-wrap: wrap;
+  }
+
+  #sidePane {
+    flex-basis: 260px;
+  }
+}
