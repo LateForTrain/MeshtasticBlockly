@@ -1,3 +1,4 @@
+
 /**
  * @license
  * Copyright 2023 Google LLC
@@ -7,7 +8,6 @@
 import {Order} from 'blockly/javascript';
 import * as Blockly from 'blockly/core';
 
-// The custom block calls an approved API function supplied by the interpreter.
 export const forBlock = Object.create(null);
 
 forBlock['add_text'] = function (
@@ -16,4 +16,8 @@ forBlock['add_text'] = function (
 ) {
   const text = generator.valueToCode(block, 'TEXT', Order.NONE) || "''";
   return `addText(${text});\n`;
+};
+
+forBlock['get_backend_status'] = function () {
+  return 'addText(getBackendStatus());\n';
 };

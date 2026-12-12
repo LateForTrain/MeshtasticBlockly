@@ -1,3 +1,4 @@
+
 /**
  * @license
  * Copyright 2023 Google LLC
@@ -35,13 +36,17 @@ if (!blocklyDiv || !codeElement || !codePane || !codeToggleButton ||
 
 const ws = Blockly.inject(blocklyDiv, {toolbox});
 
-// Keep execution bounded and yield to the browser between batches.
+// Execution limits.
 const STEPS_PER_BATCH = 1000;
 const MAX_TOTAL_STEPS = 2_000_000;
+
+const BACKEND_HEALTH_URL = 'http://127.0.0.1:8000/health';
 
 let interpreter: Interpreter | null = null;
 let executionTimer: number | undefined;
 let executionSteps = 0;
+let waitingForAsyncCall = false;
+let activeRequestController: AbortController | null = null;
 
 const updateCode = () => {
   codeElement.textContent = javascriptGenerator.workspaceToCode(ws);
@@ -66,6 +71,13 @@ const finishExecution = (message: string) => {
     window.clearTimeout(executionTimer);
     executionTimer = undefined;
   }
+
+  if (activeRequestController) {
+    activeRequestController.abort();
+    activeRequestController = null;
+  }
+
+  waitingForAsyncCall = false;
   interpreter = null;
   setExecutionButtons(false);
   appendOutput(message);
@@ -73,45 +85,126 @@ const finishExecution = (message: string) => {
 
 const stopExecution = () => {
   if (!interpreter) return;
+
   if (executionTimer !== undefined) {
     window.clearTimeout(executionTimer);
     executionTimer = undefined;
   }
+
+  if (activeRequestController) {
+    activeRequestController.abort();
+    activeRequestController = null;
+  }
+
+  waitingForAsyncCall = false;
   interpreter = null;
   setExecutionButtons(false);
   appendOutput('Program stopped.');
 };
 
-// This is the only application function exposed to interpreted code for now.
+// Register the approved application functions.
 const initialiseInterpreter = (
   activeInterpreter: Interpreter,
   globalObject: unknown,
 ) => {
+  // Display text in the application output panel.
   const addText = activeInterpreter.createNativeFunction((value: unknown) => {
     appendOutput(String(value ?? ''));
   });
+
   activeInterpreter.setProperty(globalObject, 'addText', addText);
+
+  // Check the backend using a controlled asynchronous function.
+  const getBackendStatus = activeInterpreter.createAsyncFunction(
+    (callback: (value: unknown) => void) => {
+      waitingForAsyncCall = true;
+
+      const controller = new AbortController();
+      activeRequestController = controller;
+
+      const completeRequest = (message: string) => {
+        // Ignore responses from stopped or replaced programs.
+        if (interpreter !== activeInterpreter || !waitingForAsyncCall) {
+          return;
+        }
+
+        waitingForAsyncCall = false;
+        activeRequestController = null;
+
+        // Resume the interpreted program with the returned text.
+        callback(message);
+
+        executionTimer = window.setTimeout(runBatch, 0);
+      };
+
+      fetch(BACKEND_HEALTH_URL, {
+        method: 'GET',
+        signal: controller.signal,
+      })
+        .then(async (response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json() as {
+            status?: string;
+            service?: string;
+          };
+
+          if (data.status !== 'ok') {
+            throw new Error('Unexpected health response');
+          }
+
+          completeRequest(
+            `Backend status: ${data.status}\nService: ${data.service ?? 'Unknown'}`,
+          );
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+
+          const detail = error instanceof Error
+            ? error.message
+            : String(error);
+
+          completeRequest(`Backend unavailable: ${detail}`);
+        });
+    },
+  );
+
+  activeInterpreter.setProperty(
+    globalObject,
+    'getBackendStatus',
+    getBackendStatus,
+  );
 };
 
 const runBatch = () => {
   const activeInterpreter = interpreter;
-  if (!activeInterpreter) return;
+  if (!activeInterpreter || waitingForAsyncCall) return;
 
   try {
     let stepsThisBatch = 0;
+
     while (stepsThisBatch < STEPS_PER_BATCH) {
       if (interpreter !== activeInterpreter) return;
 
       const hasMoreCode = activeInterpreter.step();
+
       executionSteps += 1;
       stepsThisBatch += 1;
+
+      // An asynchronous API call has paused the interpreter.
+      if (waitingForAsyncCall) return;
 
       if (!hasMoreCode) {
         finishExecution('Program completed.');
         return;
       }
+
       if (executionSteps >= MAX_TOTAL_STEPS) {
-        finishExecution('Execution stopped: the program exceeded the instruction limit.');
+        finishExecution(
+          'Execution stopped: the program exceeded the instruction limit.',
+        );
         return;
       }
     }
@@ -128,6 +221,7 @@ const runProgram = () => {
   if (interpreter) stopExecution();
 
   const code = javascriptGenerator.workspaceToCode(ws);
+
   if (!code.trim()) {
     clearOutput();
     appendOutput('There is nothing to run. Add some blocks first.');
@@ -136,6 +230,8 @@ const runProgram = () => {
 
   clearOutput();
   executionSteps = 0;
+  waitingForAsyncCall = false;
+
   try {
     interpreter = new Interpreter(code, initialiseInterpreter);
     setExecutionButtons(true);
@@ -145,28 +241,36 @@ const runProgram = () => {
     console.error('Could not start program:', error);
     interpreter = null;
     setExecutionButtons(false);
+
     const message = error instanceof Error ? error.message : String(error);
     appendOutput(`Could not start program: ${message}`);
   }
 };
 
+// Restore the locally saved workspace.
 try {
   load(ws);
 } catch (error) {
   console.error('Could not restore the locally saved workspace:', error);
-  appendOutput('The locally saved workspace could not be loaded. You can load a project file instead.');
+  appendOutput(
+    'The locally saved workspace could not be loaded. You can load a project file instead.',
+  );
 }
+
 updateCode();
 setExecutionButtons(false);
 
+// Save workspace changes and refresh generated code.
 ws.addChangeListener((event: Blockly.Events.Abstract) => {
   if (event.isUiEvent) return;
+
   try {
     save(ws);
   } catch (error) {
     console.error('Could not save workspace locally:', error);
     appendOutput('Could not save the workspace in this browser.');
   }
+
   updateCode();
 });
 
@@ -193,6 +297,7 @@ loadButton.addEventListener('click', () => loadInput.click());
 loadInput.addEventListener('change', async () => {
   const file = loadInput.files?.[0];
   if (!file) return;
+
   if (interpreter) stopExecution();
 
   try {
@@ -202,7 +307,9 @@ loadInput.addEventListener('change', async () => {
     appendOutput(`Loaded project: ${file.name}`);
   } catch (error) {
     console.error('Could not load project:', error);
-    appendOutput(`Could not load "${file.name}". The current workspace has been preserved. Check that this is a valid Blockly project JSON file.`);
+    appendOutput(
+      `Could not load "${file.name}". The current workspace has been preserved. Check that this is a valid Blockly project JSON file.`,
+    );
   } finally {
     loadInput.value = '';
   }

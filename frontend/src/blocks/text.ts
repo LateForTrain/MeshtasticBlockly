@@ -27,9 +27,20 @@ const addText = {
   helpUrl: '',
 };
 
+const getBackendStatus = {
+  type: 'get_backend_status',
+  message0: 'Get backend status',
+  previousStatement: null,
+  nextStatement: null,
+  colour: 210,
+  tooltip: 'Check whether the MeshtasticBlockly backend is running.',
+  helpUrl: '',
+};
+
 // Create the block definitions for the JSON-only blocks.
 // This does not register their definitions with Blockly.
 // This file has no side effects!
 export const blocks = Blockly.common.createBlockDefinitionsFromJsonArray([
   addText,
+  getBackendStatus,
 ]);

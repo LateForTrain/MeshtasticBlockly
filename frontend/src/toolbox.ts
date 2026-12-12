@@ -17,6 +17,16 @@ export const toolbox = {
   contents: [
     {
       kind: 'category',
+      name: 'Backend',
+      contents: [
+        {
+          kind: 'block',
+          type: 'get_backend_status',
+        },
+      ],
+    },
+    {
+      kind: 'category',
       name: 'Logic',
       categorystyle: 'logic_category',
       contents: [
