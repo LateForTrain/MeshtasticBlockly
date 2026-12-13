@@ -23,5 +23,17 @@ forBlock['get_backend_status'] = function () {
 };
 
 forBlock['get_local_node'] = function () {
-  return ['JSON.parse(getLocalNode())', Order.FUNCTION_CALL];
+  return ['getLocalNode()', Order.FUNCTION_CALL];
+};
+
+forBlock['get_local_longname'] = function () {
+  return ['getLocalLongname()', Order.FUNCTION_CALL];
+};
+
+forBlock['get_local_shortname'] = function () {
+  return ['getLocalShortname()', Order.FUNCTION_CALL];
+};
+
+forBlock['get_local_id'] = function () {
+  return ['getLocalId()', Order.FUNCTION_CALL];
 };

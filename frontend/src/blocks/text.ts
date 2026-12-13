@@ -43,9 +43,39 @@ const getLocalNode = {
   helpUrl: '',
 };
 
+const getLocalLongname = {
+  type: 'get_local_longname',
+  message0: 'Get local node longname',
+  output: null,
+  colour: 210,
+  tooltip: 'Retrieve longname for the connected local Meshtastic node.',
+  helpUrl: '',
+};
+
+const getLocalShortname = {
+  type: 'get_local_shortname',
+  message0: 'Get local node shortname',
+  output: null,
+  colour: 210,
+  tooltip: 'Retrieve shortname for the connected local Meshtastic node.',
+  helpUrl: '',
+};
+
+const getLocalId = {
+  type: 'get_local_id',
+  message0: 'Get local node id',
+  output: null,
+  colour: 210,
+  tooltip: 'Retrieve id for the connected local Meshtastic node.',
+  helpUrl: '',
+};
+
 export const blocks = Blockly.common.createBlockDefinitionsFromJsonArray([
   addText,
   getBackendStatus,
   getLocalNode,
+  getLocalLongname,
+  getLocalShortname,
+  getLocalId
 ]);
 

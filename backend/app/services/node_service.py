@@ -1,4 +1,3 @@
-
 import logging
 
 from app.adapters.meshtastic_adapter import MeshtasticAdapter
@@ -32,7 +31,6 @@ class NodeService:
 
         except Exception:
             logging.exception("Failed to communicate with Meshtastic device.")
-
             return LocalNodeResponse(
                 connected=False,
                 node=None,
@@ -63,5 +61,40 @@ class NodeService:
             error=None
         )
 
+    async def get_local_longname(self) -> str | None:
+        """Return the local node longname."""
+
+        try:
+            return await self.adapter.get_local_longname()
+        except Exception:
+            logging.exception("Failed to retrieve local node longname.")
+            return None
+
+    async def get_local_shortname(self) -> str | None:
+        """Return the local node shortname."""
+
+        try:
+            return await self.adapter.get_local_shortname()
+        except Exception:
+            logging.exception("Failed to retrieve local node shortname.")
+            return None
+
+    async def get_local_id(self) -> str | None:
+        """Return the local node id information."""
+
+        try:
+            return await self.adapter.get_local_id()
+        except Exception:
+            logging.exception("Failed to retrieve local node id information.")
+            return None
+
+    async def send_message(self, message:str) -> None:
+        """Send text message on connected unit"""
+
+        try:
+            await self.adapter.send_message(message)
+        except Exception:
+            logging.exception("Failed to send message.")
+            raise
 
 node_service = NodeService(MeshtasticAdapter(port="COM3"))

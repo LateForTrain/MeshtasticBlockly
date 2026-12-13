@@ -42,6 +42,9 @@ const MAX_TOTAL_STEPS = 2_000_000;
 
 const BACKEND_HEALTH_URL = 'http://127.0.0.1:8000/health';
 const BACKEND_NODE_URL = 'http://127.0.0.1:8000/node/local';
+const BACKEND_LONGNAME_URL = 'http://127.0.0.1:8000/node/local/longname';
+const BACKEND_SHORTNAME_URL = 'http://127.0.0.1:8000/node/local/shortname';
+const BACKEND_ID_URL = 'http://127.0.0.1:8000/node/local/id';
 
 let interpreter: Interpreter | null = null;
 let executionTimer: number | undefined;
@@ -108,7 +111,7 @@ const initialiseInterpreter = (
   activeInterpreter: Interpreter,
   globalObject: unknown,
 ) => {
-  // Display text in the application output panel.
+  // Display text and structured objects in the output panel.
   const addText = activeInterpreter.createNativeFunction((value: unknown) => {
     const interpreterWithConversion = activeInterpreter as unknown as {
       pseudoToNative: (value: unknown) => unknown;
@@ -142,7 +145,6 @@ const initialiseInterpreter = (
         activeRequestController = null;
 
         callback(message);
-
         executionTimer = window.setTimeout(runBatch, 0);
       };
 
@@ -186,7 +188,7 @@ const initialiseInterpreter = (
     getBackendStatus,
   );
 
-  // Retrieve local Meshtastic node information.
+  // Retrieve the complete local node response.
   const getLocalNode = activeInterpreter.createAsyncFunction(
     (callback: (value: unknown) => void) => {
       waitingForAsyncCall = true;
@@ -202,10 +204,10 @@ const initialiseInterpreter = (
         waitingForAsyncCall = false;
         activeRequestController = null;
 
-        // JS-Interpreter's async bridge returns a primitive string.
-        // The Blockly generator parses this string into an object.
-        callback(JSON.stringify(data));
-
+        const interpreterWithConversion = activeInterpreter as unknown as {
+          nativeToPseudo: (value: unknown) => unknown;
+        };
+        callback(interpreterWithConversion.nativeToPseudo(data));
         executionTimer = window.setTimeout(runBatch, 0);
       };
 
@@ -219,7 +221,6 @@ const initialiseInterpreter = (
           }
 
           const data: unknown = await response.json();
-
           completeRequest(data);
         })
         .catch((error: unknown) => {
@@ -247,6 +248,66 @@ const initialiseInterpreter = (
     'getLocalNode',
     getLocalNode,
   );
+
+  // Register asynchronous functions that return simple values.
+  const registerStringRequest = (
+    functionName: string,
+    url: string,
+  ) => {
+    const asyncFunction = activeInterpreter.createAsyncFunction(
+      (callback: (value: unknown) => void) => {
+        waitingForAsyncCall = true;
+
+        const controller = new AbortController();
+        activeRequestController = controller;
+
+        const completeRequest = (value: unknown) => {
+          if (interpreter !== activeInterpreter || !waitingForAsyncCall) {
+            return;
+          }
+
+          waitingForAsyncCall = false;
+          activeRequestController = null;
+
+          callback(value);
+          executionTimer = window.setTimeout(runBatch, 0);
+        };
+
+        fetch(url, {
+          method: 'GET',
+          signal: controller.signal,
+        })
+          .then(async (response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}`);
+            }
+
+            const data: unknown = await response.json();
+            completeRequest(data);
+          })
+          .catch((error: unknown) => {
+            if (controller.signal.aborted) return;
+
+            const detail = error instanceof Error
+              ? error.message
+              : String(error);
+
+            console.error(`Request failed (${functionName}):`, detail);
+            completeRequest(null);
+          });
+      },
+    );
+
+    activeInterpreter.setProperty(
+      globalObject,
+      functionName,
+      asyncFunction,
+    );
+  };
+
+  registerStringRequest('getLocalLongname', BACKEND_LONGNAME_URL);
+  registerStringRequest('getLocalShortname', BACKEND_SHORTNAME_URL);
+  registerStringRequest('getLocalId', BACKEND_ID_URL);
 };
 
 const runBatch = () => {
@@ -264,7 +325,6 @@ const runBatch = () => {
       executionSteps += 1;
       stepsThisBatch += 1;
 
-      // An asynchronous API call has paused the interpreter.
       if (waitingForAsyncCall) return;
 
       if (!hasMoreCode) {

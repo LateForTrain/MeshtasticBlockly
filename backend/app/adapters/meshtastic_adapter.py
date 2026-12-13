@@ -111,6 +111,25 @@ class MeshtasticAdapter:
 
         return await asyncio.to_thread(self._read_local_node)
 
+    async def get_local_longname(self) -> str | None:
+        """Retrieve longname information using the existing connection."""
+
+        return await asyncio.to_thread(self._read_local_longname)
+
+    async def get_local_shortname(self) -> str | None:
+        """Retrieve shortname information using the existing connection."""
+
+        return await asyncio.to_thread(self._read_local_shortname)
+
+    async def get_local_id(self) -> str | None:
+        """Retrieve id information using the existing connection."""
+
+        return await asyncio.to_thread(self._read_local_id)
+
+    async def send_message(self, message: str) -> None:
+        """Send a text message without creating a new connection."""
+        await asyncio.to_thread(self._send_message, message)
+
     def _read_local_node(self) -> tuple[NodeInfo, NodeMetrics] | None:
         """Read node information without creating a new connection."""
 
@@ -145,3 +164,39 @@ class MeshtasticAdapter:
             )
 
             return node, metrics
+
+    def _read_local_longname(self) -> str:
+        """Read node longname without creating a new connection."""
+
+        node, _ = self._read_local_node()
+        output = node.long_name
+            
+        return output
+
+    def _read_local_shortname(self) -> str:
+        """Read node shortname without creating a new connection."""
+
+        node, _ = self._read_local_node()
+        output = node.short_name
+            
+        return output
+
+    def _read_local_id(self) -> str:
+        """Read node id without creating a new connection."""
+
+        node, _ = self._read_local_node()
+        output = node.node_id
+            
+        return output
+
+    def _send_message(self, message: str) -> None:
+        """Send a text message using the existing connection."""
+
+        with self._lock:
+            if self.interface is None:
+                raise RuntimeError("Meshtastic radio is not connected.")
+
+            if not self.interface.isConnected.is_set():
+                raise RuntimeError("Meshtastic radio is not connected.")
+
+            self.interface.sendText(message)

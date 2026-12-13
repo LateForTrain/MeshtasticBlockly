@@ -27,6 +27,18 @@ export const toolbox = {
           kind: 'block',
           type: 'get_local_node',
         },
+        {
+          kind: 'block',
+          type: 'get_local_longname',
+        },
+        {
+          kind: 'block',
+          type: 'get_local_shortname',
+        },
+        {
+          kind: 'block',
+          type: 'get_local_id',
+        },
       ],
     },
     {
