@@ -37,3 +37,7 @@ forBlock['get_local_shortname'] = function () {
 forBlock['get_local_id'] = function () {
   return ['getLocalId()', Order.FUNCTION_CALL];
 };
+
+forBlock['wait_for_next_message'] = function () {
+  return ['waitForNextMessage()', Order.FUNCTION_CALL];
+};

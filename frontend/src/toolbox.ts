@@ -17,7 +17,7 @@ export const toolbox = {
   contents: [
     {
       kind: 'category',
-      name: 'Backend',
+      name: 'Meshtastic',
       contents: [
         {
           kind: 'block',
@@ -39,8 +39,22 @@ export const toolbox = {
           kind: 'block',
           type: 'get_local_id',
         },
+        {
+          kind: 'block',
+          type: 'wait_for_next_message',
+        },
       ],
     },
+    // {
+    //   kind: 'category',
+    //   name: 'Messages',
+    //   contents: [
+    //     {
+    //       kind: 'block',
+    //       type: 'wait_for_next_message',
+    //     },
+    //   ],
+    // },
     {
       kind: 'category',
       name: 'Logic',

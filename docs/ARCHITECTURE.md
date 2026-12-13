@@ -218,8 +218,8 @@ The following endpoints reflect the current prototype direction.
 | Method | Endpoint | Purpose | Status |
 |---|---|---|---|
 | `GET` | `/health` | Backend health | Implemented |
-| `GET` | `/node/local` | Local-node information | Planned |
-| `WS` | `/ws/events` | Asynchronous event delivery | Proposed |
+| `GET` | `/node/local` | Local-node information | Implemented |
+| `WS` | `/ws/messages` | Incoming text-message delivery | Implemented |
 
 Exact paths, connection handling and response schemas should be confirmed during implementation.
 
@@ -332,10 +332,13 @@ The exact Blockly block structure, event registration mechanism and interpreter 
 3. The adapter translates it into an application-level event.
 4. The event is published to the backend event broker.
 5. The backend delivers the event through the WebSocket connection.
-6. The frontend receives and validates the event.
-7. The execution environment identifies the relevant registered handler.
-8. The Blockly program executes the handler.
-9. The UI displays the result or performs other permitted actions.
+6. The frontend validates the event and queues its text.
+7. A running `Wait for next text message` block resumes with that text.
+8. The Blockly program continues and can use or display the received text.
+
+The current receive block waits for one message as a value. Persistent event
+handler blocks, including registration and removal of multiple handlers, remain
+future work.
 
 The event flow must not depend on the Blockly program continuously polling the radio.
 
@@ -388,11 +391,12 @@ As the implementation grows, additional folders and files can be introduced wher
 | Execution step limits | Implemented |
 | FastAPI backend foundation | Implemented |
 | Backend health endpoint | Implemented |
-| Local-node API | Planned |
-| Meshtastic adapter | Planned |
-| Backend event broker | Proposed |
-| WebSocket event delivery | Proposed |
-| Blockly event handlers | Proposed |
+| Local-node API | Implemented |
+| Meshtastic adapter | Implemented |
+| Incoming text-message block | Implemented |
+| Backend message event distribution | Implemented |
+| WebSocket message delivery | Implemented |
+| Blockly event-handler registration | Not implemented; the current block waits for one message as a value |
 | Simulation mode | Planned |
 
 This table should be updated as implementation progresses.

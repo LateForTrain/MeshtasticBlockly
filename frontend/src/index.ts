@@ -45,12 +45,24 @@ const BACKEND_NODE_URL = 'http://127.0.0.1:8000/node/local';
 const BACKEND_LONGNAME_URL = 'http://127.0.0.1:8000/node/local/longname';
 const BACKEND_SHORTNAME_URL = 'http://127.0.0.1:8000/node/local/shortname';
 const BACKEND_ID_URL = 'http://127.0.0.1:8000/node/local/id';
+const BACKEND_MESSAGES_URL = 'ws://127.0.0.1:8000/ws/messages';
 
 let interpreter: Interpreter | null = null;
 let executionTimer: number | undefined;
 let executionSteps = 0;
 let waitingForAsyncCall = false;
 let activeRequestController: AbortController | null = null;
+let messageSocket: WebSocket | null = null;
+let messageQueue: string[] = [];
+let messageWaiter: ((value: unknown) => void) | null = null;
+
+const closeMessageConnection = () => {
+  const socket = messageSocket;
+  messageSocket = null;
+  messageQueue = [];
+  messageWaiter = null;
+  if (socket) socket.close();
+};
 
 const updateCode = () => {
   codeElement.textContent = javascriptGenerator.workspaceToCode(ws);
@@ -81,6 +93,7 @@ const finishExecution = (message: string) => {
     activeRequestController = null;
   }
 
+  closeMessageConnection();
   waitingForAsyncCall = false;
   interpreter = null;
   setExecutionButtons(false);
@@ -100,6 +113,7 @@ const stopExecution = () => {
     activeRequestController = null;
   }
 
+  closeMessageConnection();
   waitingForAsyncCall = false;
   interpreter = null;
   setExecutionButtons(false);
@@ -111,6 +125,103 @@ const initialiseInterpreter = (
   activeInterpreter: Interpreter,
   globalObject: unknown,
 ) => {
+  const openMessageConnection = () => {
+    if (messageSocket &&
+        messageSocket.readyState !== WebSocket.CLOSED &&
+        messageSocket.readyState !== WebSocket.CLOSING) {
+      return;
+    }
+
+    const socket = new WebSocket(BACKEND_MESSAGES_URL);
+    messageSocket = socket;
+
+    socket.onmessage = (event: MessageEvent) => {
+      if (interpreter !== activeInterpreter) return;
+
+      try {
+        const data: unknown = JSON.parse(String(event.data));
+        if (!data || typeof data !== 'object') {
+          throw new Error('Expected a message event object.');
+        }
+
+        const eventData = data as Record<string, unknown>;
+        const message = eventData.message;
+        const messageData = message && typeof message === 'object'
+          ? message as Record<string, unknown>
+          : null;
+        if (eventData.type !== 'message.received' ||
+            !messageData || typeof messageData.text !== 'string') {
+          throw new Error('Unexpected message event shape.');
+        }
+
+        const text = messageData.text;
+        if (messageWaiter) {
+          const waiter = messageWaiter;
+          messageWaiter = null;
+          waiter(text);
+          return;
+        }
+
+        if (messageQueue.length >= 100) {
+          messageQueue.shift();
+          console.warn('Dropping the oldest queued incoming message.');
+        }
+        messageQueue.push(text);
+      } catch (error) {
+        console.error('Could not process an incoming message event:', error);
+        appendOutput('Ignored an invalid message event from the backend.');
+      }
+    };
+
+    socket.onerror = () => {
+      if (interpreter === activeInterpreter) {
+        finishExecution('The backend message connection failed.');
+      }
+    };
+
+    socket.onclose = () => {
+      if (messageSocket === socket) {
+        messageSocket = null;
+      }
+      if (interpreter === activeInterpreter && waitingForAsyncCall) {
+        finishExecution('The backend message connection closed while waiting.');
+      }
+    };
+  };
+
+  const waitForNextMessage = activeInterpreter.createAsyncFunction(
+    (callback: (value: unknown) => void) => {
+      waitingForAsyncCall = true;
+
+      const completeRequest = (text: string) => {
+        if (interpreter !== activeInterpreter || !waitingForAsyncCall) {
+          return;
+        }
+
+        waitingForAsyncCall = false;
+        messageWaiter = null;
+        callback(text);
+        executionTimer = window.setTimeout(runBatch, 0);
+      };
+
+      const queuedMessage = messageQueue.shift();
+      if (queuedMessage !== undefined) {
+        window.setTimeout(() => completeRequest(queuedMessage), 0);
+        return;
+      }
+
+      messageWaiter = (value: unknown) => {
+        completeRequest(String(value));
+      };
+      openMessageConnection();
+    },
+  );
+  activeInterpreter.setProperty(
+    globalObject,
+    'waitForNextMessage',
+    waitForNextMessage,
+  );
+
   // Display text and structured objects in the output panel.
   const addText = activeInterpreter.createNativeFunction((value: unknown) => {
     const interpreterWithConversion = activeInterpreter as unknown as {

@@ -70,12 +70,22 @@ const getLocalId = {
   helpUrl: '',
 };
 
+const waitForNextMessage = {
+  type: 'wait_for_next_message',
+  message0: 'Wait for next text message',
+  output: 'String',
+  colour: 210,
+  tooltip: 'Wait for and return the next text message received by the connected node.',
+  helpUrl: '',
+};
+
 export const blocks = Blockly.common.createBlockDefinitionsFromJsonArray([
   addText,
   getBackendStatus,
   getLocalNode,
   getLocalLongname,
   getLocalShortname,
-  getLocalId
+  getLocalId,
+  waitForNextMessage,
 ]);
 

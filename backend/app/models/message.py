@@ -1,0 +1,10 @@
+from pydantic import BaseModel
+
+
+class ReceivedMessage(BaseModel):
+    """Application-level representation of a received text message."""
+
+    text: str
+    sender_id: str | None = None
+    sender: str | None = None
+    channel: int | None = None

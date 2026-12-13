@@ -1,6 +1,8 @@
+import asyncio
 import logging
 
 from app.adapters.meshtastic_adapter import MeshtasticAdapter
+from app.models.message import ReceivedMessage
 from app.models.node import (
     ApiError,
     LocalNodeResponse,
@@ -12,16 +14,51 @@ class NodeService:
 
     def __init__(self, adapter: MeshtasticAdapter):
         self.adapter = adapter
+        self._message_loop = None
+        self._message_subscribers = set()
 
     async def start(self):
         """Start the Meshtastic connection and reconnection loop."""
 
+        self._message_loop = asyncio.get_running_loop()
+        self.adapter.set_message_callback(self.publish_received_message)
         await self.adapter.start()
 
     async def stop(self):
         """Stop the reconnection loop and close the connection."""
 
         await self.adapter.stop()
+        self._message_subscribers.clear()
+        self._message_loop = None
+
+    async def subscribe_messages(self) -> asyncio.Queue:
+        """Subscribe a WebSocket client to received text messages."""
+
+        queue = asyncio.Queue(maxsize=100)
+        self._message_subscribers.add(queue)
+        return queue
+
+    async def unsubscribe_messages(self, queue: asyncio.Queue):
+        """Remove a WebSocket client's message subscription."""
+
+        self._message_subscribers.discard(queue)
+
+    def publish_received_message(self, message: ReceivedMessage):
+        """Publish a received message from the Meshtastic callback thread."""
+
+        loop = self._message_loop
+        if loop is None or not loop.is_running():
+            logging.warning("Received a Meshtastic message while the backend is stopping.")
+            return
+
+        loop.call_soon_threadsafe(self._broadcast_received_message, message)
+
+    def _broadcast_received_message(self, message: ReceivedMessage):
+        for queue in tuple(self._message_subscribers):
+            if queue.full():
+                queue.get_nowait()
+                logging.warning("Dropping the oldest message for a slow WebSocket client.")
+            queue.put_nowait(message)
 
     async def get_local_node(self) -> LocalNodeResponse:
         """Return information about the local Meshtastic node."""

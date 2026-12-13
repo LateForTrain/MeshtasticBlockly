@@ -4,7 +4,9 @@ import logging
 import threading
 
 from meshtastic.serial_interface import SerialInterface
+from pubsub import pub
 
+from app.models.message import ReceivedMessage
 from app.models.node import NodeInfo, NodeMetrics
 
 
@@ -19,11 +21,21 @@ class MeshtasticAdapter:
         self._lock = threading.Lock()
         self._reconnect_task = None
         self._stopping = False
+        self._message_callback = None
+        self._receive_subscribed = False
+
+    def set_message_callback(self, callback):
+        """Set the callback used to publish received text messages."""
+
+        self._message_callback = callback
 
     async def start(self):
         """Connect immediately and start automatic reconnection."""
 
         self._stopping = False
+        if not self._receive_subscribed:
+            pub.subscribe(self._on_receive, "meshtastic.receive")
+            self._receive_subscribed = True
 
         await self._attempt_connection()
 
@@ -35,6 +47,9 @@ class MeshtasticAdapter:
         """Stop reconnection and close the connection."""
 
         self._stopping = True
+        if self._receive_subscribed:
+            pub.unsubscribe(self._on_receive, "meshtastic.receive")
+            self._receive_subscribed = False
 
         if self._reconnect_task is not None:
             await self._reconnect_task
@@ -58,6 +73,56 @@ class MeshtasticAdapter:
                 await self._attempt_connection()
 
             await asyncio.sleep(self.RETRY_INTERVAL)
+
+    def _on_receive(self, packet, interface):
+        """Translate Meshtastic text packets into application messages."""
+
+        if not isinstance(packet, dict):
+            logging.warning("Ignoring a received Meshtastic packet with an invalid shape.")
+            return
+
+        decoded = packet.get("decoded") or {}
+        if not isinstance(decoded, dict):
+            logging.warning("Ignoring a Meshtastic packet with invalid decoded data.")
+            return
+
+        portnum = decoded.get("portnum")
+        raw_text = decoded.get("text")
+
+        if raw_text is None:
+            if portnum not in ("TEXT_MESSAGE_APP", 1, "1"):
+                return
+            raw_text = decoded.get("payload")
+
+        if isinstance(raw_text, bytes):
+            try:
+                text = raw_text.decode("utf-8")
+            except UnicodeDecodeError:
+                logging.warning("Ignoring a received message that is not valid UTF-8.")
+                return
+        elif isinstance(raw_text, str):
+            text = raw_text
+        else:
+            logging.warning("Ignoring a received text packet with an invalid payload.")
+            return
+
+        if self._message_callback is None:
+            return
+
+        sender = packet.get("from")
+        channel = packet.get("channel")
+        try:
+            message = ReceivedMessage(
+                text=text,
+                sender_id=packet.get("fromId"),
+                sender=str(sender) if sender is not None else None,
+                channel=int(channel) if channel is not None else None,
+            )
+        except (TypeError, ValueError):
+            logging.exception("Could not translate a received Meshtastic message.")
+            return
+
+        self._message_callback(message)
 
     async def _attempt_connection(self):
         """Attempt to establish a new serial connection."""

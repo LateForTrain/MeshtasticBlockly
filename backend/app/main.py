@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health, node
+from app.api import health, messages, node
 from app.services.node_service import node_service
 
 
@@ -43,6 +43,7 @@ app.add_middleware(
 )
 
 app.include_router(health.router)
+app.include_router(messages.router)
 app.include_router(node.router)
 
 
