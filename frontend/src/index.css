@@ -37,9 +37,9 @@
   --md-ref-on-background: #1c1433;
 
   /* Typography Scale */
-  --md-typeset-h4: var(--font-sans, 'Inter', sans-serif), sans-serif;
-  --md-typeset-body1: var(--font-sans, 'Inter', sans-serif), sans-serif;
-  --md-typeset-monospace: var(--font-mono, 'Fira Code', monospace), monospace;
+  --md-typeset-h4: Inter, "Segoe UI", Arial, sans-serif;
+  --md-typeset-body1: Inter, "Segoe UI", Arial, sans-serif;
+  --md-typeset-monospace: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 
   /* Elevation & Depth */
   --md-elevation-1: 0px 1px 2px rgba(0, 0, 0, 0.3), 0px 1px 3px 1px rgba(0, 0, 0, 0.15);
@@ -90,6 +90,9 @@ button {
   width: 100%;
   height: 100vh;
   min-height: 0;
+  box-sizing: border-box;
+  gap: 10px;
+  padding: 10px;
 }
 
 /* ========================================
@@ -99,7 +102,7 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 58px;
+  min-height: 56px;
   padding: var(--space-sm) var(--space-md);
   background: var(--md-ref-surface);
   color: var(--md-ref-on-surface);
@@ -108,8 +111,9 @@ button {
   box-shadow: var(--md-elevation-1);
 
   /* Modern border radius */
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   border: none;
+  flex-shrink: 0;
 }
 
 .toolbar-group {
@@ -128,7 +132,7 @@ button {
 .control-button {
   min-height: 40px;
   padding: var(--space-xs) var(--space-md);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: var(--md-ref-primary-container);
   color: var(--md-ref-on-primary-container);
   cursor: pointer;
@@ -139,14 +143,19 @@ button {
 }
 
 .control-button:hover:not(:disabled) {
-  background: #4d36e9; /* Lighter shade of primary container */
+  background: #5548d9;
   transform: translateY(-1px);
   box-shadow: var(--md-elevation-1);
 }
 
 .control-button:active:not(:disabled) {
-  background: #5042ff; /* Darker shade */
+  background: #4638c6;
   transform: translateY(0);
+}
+
+.control-button:focus-visible {
+  outline: 3px solid rgba(103, 90, 250, 0.35);
+  outline-offset: 2px;
 }
 
 .control-button:disabled {
@@ -161,7 +170,7 @@ button {
 }
 
 .run-button:hover:not(:disabled) {
-  background: #4d36e9;
+  background: #5548d9;
 }
 
 .secondary-button {
@@ -171,7 +180,7 @@ button {
 }
 
 .secondary-button:hover:not(:disabled) {
-  background: #5c4ba0;
+  background: #624bb0;
 }
 
 /* ========================================
@@ -182,7 +191,7 @@ button {
   flex: 1;
   min-height: 0;
   min-width: 0;
-  gap: var(--space-sm);
+  gap: 10px;
 }
 
 /* ========================================
@@ -198,7 +207,8 @@ button {
   box-shadow: var(--md-elevation-2);
 
   /* Modern rounded corners */
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 
 /* ========================================
@@ -215,7 +225,8 @@ button {
   /* MD3 Elevation */
   box-shadow: var(--md-elevation-1);
 
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 
 /* ========================================
@@ -232,9 +243,7 @@ button {
 #codePane {
   flex: 1 1 65%;
   border-bottom: none;
-
-  /* Elevation on active state */
-  box-shadow: var(--md-elevation-2) inset;
+  border-bottom: 1px solid rgba(53, 32, 121, 0.12);
 }
 
 #codePane[hidden] {
@@ -283,6 +292,8 @@ button {
 
   /* MD3 Elevation */
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(53, 32, 121, 0.08);
+  border-radius: var(--radius-md);
 }
 
 /* Code syntax highlighting simulation */
@@ -318,37 +329,67 @@ button {
   padding: var(--space-xs) 0;
 }
 
+#output .output-line {
+  margin: 0;
+  padding: 3px 0;
+  white-space: pre-wrap;
+  border-bottom: 1px solid rgba(53, 32, 121, 0.06);
+}
+
+#output .output-line:last-child {
+  border-bottom: 0;
+}
+
 /* ========================================
    Responsive Design (Mobile First)
    ======================================== */
 @media (max-width: 760px) {
+  #app {
+    padding: 6px;
+    gap: 6px;
+  }
+
   #toolbar {
     flex-wrap: wrap;
+    min-height: auto;
     gap: var(--space-sm);
+    border-radius: var(--radius-md);
   }
 
   .toolbar-group {
     order: -1; /* Move groups to top on mobile */
   }
 
-  #sidePane {
-    flex-basis: 80px;
-    min-width: 80px;
+  #mainContent {
+    flex-direction: column;
+    gap: 6px;
+  }
 
-    /* Compact mode for mobile */
+  #blocklyDiv {
+    flex: 1 1 55%;
+  }
+
+  #sidePane {
+    flex: 0 0 240px;
+    width: 100%;
+    max-width: none;
+    flex-direction: row;
     box-shadow: var(--md-elevation-1);
+    border-radius: var(--radius-md);
   }
 }
 
 @media (max-width: 600px) {
-  #sidePane {
-    flex-direction: row;
-  }
-
   #codePane,
   #outputPane {
     flex: 1;
     padding: var(--space-sm);
+    min-width: 0;
+  }
+
+  #codePane {
+    border-bottom: 0;
+    border-right: 1px solid rgba(53, 32, 121, 0.12);
   }
 
   #codePane h2,

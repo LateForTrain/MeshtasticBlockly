@@ -26,11 +26,12 @@ const loadButton = document.getElementById('loadButton');
 const loadInput = document.getElementById('loadInput') as HTMLInputElement | null;
 const runButton = document.getElementById('runButton') as HTMLButtonElement | null;
 const stopButton = document.getElementById('stopButton') as HTMLButtonElement | null;
+const pauseButton = document.getElementById('pauseButton') as HTMLButtonElement | null;
 const outputElement = document.getElementById('output');
 
 if (!blocklyDiv || !codeElement || !codePane || !codeToggleButton ||
     !saveButton || !loadButton || !loadInput || !runButton || !stopButton ||
-    !outputElement) {
+    !pauseButton || !outputElement) {
   throw new Error('One or more required UI elements are missing from index.html');
 }
 
@@ -51,6 +52,7 @@ let interpreter: Interpreter | null = null;
 let executionTimer: number | undefined;
 let executionSteps = 0;
 let waitingForAsyncCall = false;
+let executionPaused = false;
 let activeRequestController: AbortController | null = null;
 let messageSocket: WebSocket | null = null;
 let messageQueue: string[] = [];
@@ -80,6 +82,9 @@ const appendOutput = (message: string) => {
 const setExecutionButtons = (running: boolean) => {
   runButton.disabled = running;
   stopButton.disabled = !running;
+  pauseButton.disabled = !running;
+  pauseButton.textContent = 'Ⅱ Pause';
+  executionPaused = false;
 };
 
 const finishExecution = (message: string) => {
@@ -95,6 +100,7 @@ const finishExecution = (message: string) => {
 
   closeMessageConnection();
   waitingForAsyncCall = false;
+  executionPaused = false;
   interpreter = null;
   setExecutionButtons(false);
   appendOutput(message);
@@ -115,9 +121,32 @@ const stopExecution = () => {
 
   closeMessageConnection();
   waitingForAsyncCall = false;
+  executionPaused = false;
   interpreter = null;
   setExecutionButtons(false);
   appendOutput('Program stopped.');
+};
+
+const togglePause = () => {
+  if (!interpreter) return;
+
+  executionPaused = !executionPaused;
+
+  if (executionPaused) {
+    if (executionTimer !== undefined) {
+      window.clearTimeout(executionTimer);
+      executionTimer = undefined;
+    }
+    pauseButton.textContent = '▶ Resume';
+    appendOutput('Program paused.');
+    return;
+  }
+
+  pauseButton.textContent = 'Ⅱ Pause';
+  appendOutput('Program resumed.');
+  if (!waitingForAsyncCall) {
+    executionTimer = window.setTimeout(runBatch, 0);
+  }
 };
 
 // Register the approved application functions.
@@ -423,7 +452,7 @@ const initialiseInterpreter = (
 
 const runBatch = () => {
   const activeInterpreter = interpreter;
-  if (!activeInterpreter || waitingForAsyncCall) return;
+  if (!activeInterpreter || waitingForAsyncCall || executionPaused) return;
 
   try {
     let stepsThisBatch = 0;
@@ -559,3 +588,4 @@ loadInput.addEventListener('change', async () => {
 
 runButton.addEventListener('click', runProgram);
 stopButton.addEventListener('click', stopExecution);
+pauseButton.addEventListener('click', togglePause);
