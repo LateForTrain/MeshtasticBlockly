@@ -1,18 +1,87 @@
-* {
-  box-sizing: border-box;
+/* ========================================
+   MeshtasticBlockly - Material Design 3 Theme
+   Modern, accessible UI with elevation and depth
+   ======================================== */
+
+/* CSS Variables for MD3 Theming */
+:root {
+  /* Color Scale */
+  --md-ref-primary: #675afa;
+  --md-ref-on-primary: #ffffff;
+  --md-ref-primary-container: #2b1f80;
+  --md-ref-on-primary-container: #e8defa;
+
+  --md-ref-secondary: #7958ba;
+  --md-ref-on-secondary: #ffffff;
+  --md-ref-secondary-container: #34266d;
+  --md-ref-on-secondary-container: #ffb8ee;
+
+  --md-ref-tertiary: #ea6fd1;
+  --md-ref-on-tertiary: #ffffff;
+  --md-ref-tertiary-container: #5f1b95;
+  --md-ref-on-tertiary-container: #ffb5fa;
+
+  --md-ref-error: #ef4444;
+  --md-ref-on-error: #ffffff;
+  --md-ref-error-container: #780202;
+  --md-ref-on-error-container: #f9def5;
+
+  /* Neutral Colors */
+  --md-ref-surface: #fff1f6;
+  --md-ref-on-surface: #1c1433;
+  --md-ref-surface-variant: #eaddff;
+  --md-ref-on-surface-variant: #352079;
+
+  /* Functional Colors */
+  --md-ref-background: #fff1f6;
+  --md-ref-on-background: #1c1433;
+
+  /* Typography Scale */
+  --md-typeset-h4: var(--font-sans, 'Inter', sans-serif), sans-serif;
+  --md-typeset-body1: var(--font-sans, 'Inter', sans-serif), sans-serif;
+  --md-typeset-monospace: var(--font-mono, 'Fira Code', monospace), monospace;
+
+  /* Elevation & Depth */
+  --md-elevation-1: 0px 1px 2px rgba(0, 0, 0, 0.3), 0px 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --md-elevation-2: 0px 1px 2px rgba(0, 0, 0, 0.3), 0px 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --md-elevation-3: 0px 4px 8px 3px rgba(0, 0, 0, 0.15), 0px 5px 10px 4px rgba(0, 0, 0, 0.1);
+  --md-elevation-4: 0px 8px 16px 4px rgba(0, 0, 0, 0.1), 0px 10px 20px 5px rgba(0, 0, 0, 0.05);
+
+  /* Transitions */
+  --transition-fast: all 0.2s ease;
+  --transition-medium: all 0.3s ease;
+  --transition-slow: all 0.4s ease;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Border Radius (MD3) */
+  --radius-full: 9999px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 }
 
-html,
-body {
+/* Global Reset & Base Styles */
+html, body {
   width: 100%;
   height: 100%;
   margin: 0;
   overflow: hidden;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--md-typeset-body1);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--md-ref-on-surface);
+  background-color: var(--md-ref-background);
 }
 
 button {
   font: inherit;
+  font-family: var(--md-typeset-body1);
 }
 
 #app {
@@ -23,93 +92,149 @@ button {
   min-height: 0;
 }
 
+/* ========================================
+   Modern Toolbar with Elevation & Depth
+   ======================================== */
 #toolbar {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 58px;
-  padding: 8px 12px;
-  border-bottom: 1px solid #d5d5d5;
-  background: #f5f5f5;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--md-ref-surface);
+  color: var(--md-ref-on-surface);
+
+  /* MD3 Elevation */
+  box-shadow: var(--md-elevation-1);
+
+  /* Modern border radius */
+  border-radius: var(--radius-xl);
+  border: none;
 }
 
 .toolbar-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
 }
 
 .toolbar-spacer {
   flex: 1;
 }
 
+/* ========================================
+   Modern Control Buttons (MD3 Filled Style)
+   ======================================== */
 .control-button {
-  min-height: 36px;
-  padding: 7px 13px;
-  border: 1px solid #b8b8b8;
-  border-radius: 5px;
-  background: #fff;
-  color: #222;
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--md-ref-primary-container);
+  color: var(--md-ref-on-primary-container);
   cursor: pointer;
+  border: none;
+  transition: var(--transition-fast);
+  font-weight: 500;
+  letter-spacing: 0.25px;
 }
 
 .control-button:hover:not(:disabled) {
-  background: #ededed;
+  background: #4d36e9; /* Lighter shade of primary container */
+  transform: translateY(-1px);
+  box-shadow: var(--md-elevation-1);
+}
+
+.control-button:active:not(:disabled) {
+  background: #5042ff; /* Darker shade */
+  transform: translateY(0);
 }
 
 .control-button:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: not-allowed;
+  filter: grayscale(100%);
 }
 
-.run-button {
-  border-color: #278344;
-  background: #2f9950;
-  color: #fff;
+/* Primary action buttons (Run/Pause/Stop) */
+.run-button, .secondary-button {
+  background: var(--md-ref-primary-container);
 }
 
 .run-button:hover:not(:disabled) {
-  background: #267d41;
+  background: #4d36e9;
 }
 
 .secondary-button {
-  background: #fff;
+  /* MD3 Filled vs Outline variant */
+  background: var(--md-ref-secondary-container);
+  color: var(--md-ref-on-secondary-container);
 }
 
+.secondary-button:hover:not(:disabled) {
+  background: #5c4ba0;
+}
+
+/* ========================================
+   Modern Main Content Area
+   ======================================== */
 #mainContent {
   display: flex;
   flex: 1;
   min-height: 0;
   min-width: 0;
+  gap: var(--space-sm);
 }
 
+/* ========================================
+   Blockly Workspace Container
+   ======================================== */
 #blocklyDiv {
   flex: 1 1 auto;
   min-width: 0;
   height: 100%;
+  background: var(--md-ref-surface);
+
+  /* MD3 Elevation */
+  box-shadow: var(--md-elevation-2);
+
+  /* Modern rounded corners */
+  border-radius: var(--radius-xl);
 }
 
+/* ========================================
+   Side Pane with Surface Variant Background
+   ======================================== */
 #sidePane {
   display: flex;
   flex: 0 0 340px;
   flex-direction: column;
   min-width: 0;
   max-width: 45%;
-  border-left: 1px solid #d5d5d5;
-  background: #fafafa;
+  background: var(--md-ref-surface-variant);
+
+  /* MD3 Elevation */
+  box-shadow: var(--md-elevation-1);
+
+  border-radius: var(--radius-xl);
 }
 
+/* ========================================
+   Code & Output Panes with Elevation
+   ======================================== */
 #codePane,
 #outputPane {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 12px;
+  padding: var(--space-md);
 }
 
 #codePane {
   flex: 1 1 65%;
-  border-bottom: 1px solid #d5d5d5;
+  border-bottom: none;
+
+  /* Elevation on active state */
+  box-shadow: var(--md-elevation-2) inset;
 }
 
 #codePane[hidden] {
@@ -120,41 +245,172 @@ button {
   flex: 1 1 auto;
 }
 
+/* ========================================
+   Modern Headings with Typography
+   ======================================== */
 #codePane h2,
 #outputPane h2 {
-  margin: 0 0 10px;
-  font-size: 14px;
+  margin: 0 0 var(--space-md);
+  font-size: 16px;
   font-weight: 600;
+  color: var(--md-ref-on-surface-variant);
+
+  /* Modern typography */
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
 }
 
+/* ========================================
+   Generated Code Panel (Modern Code Editor Style)
+   ======================================== */
 #generatedCode {
   flex: 1;
   min-height: 100px;
   margin: 0;
-  padding: 10px;
+  padding: var(--space-md);
   overflow: auto;
-  border-radius: 4px;
-  background: #f0eee9;
-  color: #222;
-  font-family: Consolas, 'Courier New', monospace;
-  font-size: 12px;
+
+  /* Modern code editor styling */
+  font-family: var(--md-typeset-monospace);
+  font-size: 14px;
+  line-height: 1.6;
   white-space: pre;
+  word-wrap: break-word;
+
+  /* Code background with subtle gradient */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(240, 238, 233, 0.9));
+  color: var(--md-ref-on-surface-variant);
+
+  /* MD3 Elevation */
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
+/* Code syntax highlighting simulation */
+#generatedCode .keyword { color: #d946ef; }
+#generatedCode .function { color: #785af0; }
+#generatedCode .string { color: #4ade80; }
+#generatedCode .comment { color: #6b7280; font-style: italic; }
+
+/* ========================================
+   Output Panel (Modern Log Style)
+   ======================================== */
 #output {
   overflow: auto;
-  color: #444;
-  font-size: 13px;
-  line-height: 1.45;
+  color: var(--md-ref-on-surface);
+  font-family: var(--md-typeset-monospace);
+  font-size: 14px;
+  line-height: 1.6;
   overflow-wrap: anywhere;
+  word-wrap: break-word;
+
+  /* Modern terminal background */
+  background: rgba(255, 255, 255, 0.8);
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+
+  /* MD3 Elevation */
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
+/* Log entry styling */
+#output div {
+  margin-bottom: 4px;
+  padding: var(--space-xs) 0;
+}
+
+/* ========================================
+   Responsive Design (Mobile First)
+   ======================================== */
 @media (max-width: 760px) {
   #toolbar {
     flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .toolbar-group {
+    order: -1; /* Move groups to top on mobile */
   }
 
   #sidePane {
-    flex-basis: 260px;
+    flex-basis: 80px;
+    min-width: 80px;
+
+    /* Compact mode for mobile */
+    box-shadow: var(--md-elevation-1);
+  }
+}
+
+@media (max-width: 600px) {
+  #sidePane {
+    flex-direction: row;
+  }
+
+  #codePane,
+  #outputPane {
+    flex: 1;
+    padding: var(--space-sm);
+  }
+
+  #codePane h2,
+  #outputPane h2 {
+    font-size: 14px;
+  }
+}
+
+/* ========================================
+   Animation & Transition Utilities
+   ======================================== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.control-button {
+  animation: fadeIn 0.2s ease-out;
+}
+
+/* ========================================
+   Accessibility Improvements
+   ======================================== */
+/* Focus styles for keyboard navigation */
+.control-button:focus-visible,
+#generatedCode:focus-visible,
+#output:focus-visible {
+  outline: 2px solid var(--md-ref-primary);
+  outline-offset: 2px;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .control-button:hover:not(:disabled),
+  .control-button:active:not(:disabled),
+  #toolbar,
+  #blocklyDiv,
+  #sidePane {
+    transition: none;
+    animation: none;
+  }
+
+  /* Remove excessive shadows for reduced motion */
+  .control-button,
+  #blocklyDiv,
+  #sidePane,
+  #generatedCode,
+  #output {
+    box-shadow: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    --md-ref-surface: #000000;
+    --md-ref-on-surface: #ffffff;
+    --md-ref-surface-variant: #1a1a1a;
+    --md-ref-background: #000000;
+  }
+
+  .control-button {
+    border: 2px solid currentColor;
   }
 }
