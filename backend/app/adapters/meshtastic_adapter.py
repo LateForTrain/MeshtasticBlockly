@@ -15,7 +15,7 @@ class MeshtasticAdapter:
 
     RETRY_INTERVAL = 5
 
-    def __init__(self, port: str = "COM3"):
+    def __init__(self, port: str = ""):
         self.port = port
         self.interface = None
         self._lock = threading.Lock()

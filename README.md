@@ -27,9 +27,6 @@ radio configuration, node discovery or persistent Blockly event handlers.
 - [Python](https://www.python.org/) 3.10 or later
 - A Meshtastic device connected through USB serial
 
-The Windows scripts currently assume that the device appears on `COM3`. Support
-for selecting another serial port is planned but is not yet configurable.
-
 ## Quick start
 
 From a Windows Command Prompt in the repository root:
@@ -116,7 +113,7 @@ must be run, and the backend applies these limits:
 ## Troubleshooting
 
 - **The device is not found:** Verify that Windows shows the radio, close other
-  Meshtastic/serial applications, and confirm it is assigned to `COM3`.
+  Meshtastic/serial applications.
 - **The backend is running but node information is unavailable:** Open
   <http://127.0.0.1:8000/node/local>. A structured response should explain
   whether the device is disconnected or the read failed.
