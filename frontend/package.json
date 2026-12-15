@@ -1,7 +1,7 @@
 {
-  "name": "meshblocks",
-  "version": "13.5.1",
-  "description": "A sample app using Blockly",
+  "name": "meshtastic-blockly",
+  "version": "0.1.0",
+  "description": "A local visual programming application for Meshtastic devices",
   "main": "index.js",
   "private": true,
   "scripts": {
@@ -12,17 +12,16 @@
   "keywords": [
     "blockly"
   ],
-  "homepage": "https://github.com/RaspberryPiFoundation/blockly/tree/main/packages/plugins/sample-app-ts#readme",
+  "homepage": "https://github.com/LateForTrain/MeshtasticBlockly",
   "bugs": {
-    "url": "https://github.com/RaspberryPiFoundation/blockly/issues"
+    "url": "https://github.com/LateForTrain/MeshtasticBlockly/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/RaspberryPiFoundation/blockly.git",
-    "directory": "packages/plugins/sample-app-ts"
+    "url": "https://github.com/LateForTrain/MeshtasticBlockly.git"
   },
   "author": "",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "devDependencies": {
     "css-loader": "^7.1.5",
     "html-webpack-plugin": "^5.6.7",

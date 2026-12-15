@@ -1,6 +1,6 @@
 # MeshtasticBlockly — Vision
 
-**Status:** Initial working vision  
+**Status:** First-release vision
 **Project:** MeshtasticBlockly  
 **Repository:** `MeshtasticBlockly`
 

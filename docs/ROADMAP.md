@@ -1,8 +1,8 @@
 # MeshtasticBlockly — Roadmap
 
-**Status:** Active development; read-only node information and controlled text transmission implemented
+**Status:** First-release preparation
 **Last reviewed:** 2026-12-15
-**Approach:** Build and verify small increments. Keep the first release deliberately limited.
+**Approach:** Keep the first release deliberately limited and verify the core Windows setup experience.
 
 This roadmap describes a proposed sequence, not fixed dates. Each phase should produce something testable before the next phase expands the scope.
 

@@ -53,16 +53,6 @@ export const toolbox = {
         },
       ],
     },
-    // {
-    //   kind: 'category',
-    //   name: 'Messages',
-    //   contents: [
-    //     {
-    //       kind: 'block',
-    //       type: 'wait_for_next_message',
-    //     },
-    //   ],
-    // },
     {
       kind: 'category',
       name: 'Logic',

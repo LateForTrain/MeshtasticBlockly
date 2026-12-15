@@ -1,60 +1,156 @@
 # MeshtasticBlockly
-MeshtasticBlockly is a local Blockly application for building and running
-Meshtastic programs. The frontend is a TypeScript/Blockly application, and the
-Python FastAPI backend reports health and local-node information. An explicit
-send-text block can transmit a message when a program is run; sending is limited
-to 200 UTF-8 bytes and one message per second.
-## Prerequisites
-- Node.js and npm
-- Python 3.10 or later
-- Windows for the provided `setup.bat` and `start.bat` scripts
-- A Meshtastic device for local-node information (the backend currently expects
-  the Windows serial port `COM3`)
-The backend starts without a radio and can still serve `/health`. Radio-backed
-requests return a structured disconnected response when no supported device is
-available.
-## Run locally
-Start the backend first:
+
+MeshtasticBlockly is a local visual programming application for experimenting
+with Meshtastic devices. It combines a TypeScript/Blockly interface with a
+Python FastAPI backend that can read local-node information and transmit
+controlled text messages.
+
+## First release capabilities
+
+- Build Blockly programs with Logic, Loops, Math, Text, Lists, Variables and
+  Functions blocks.
+- Run, pause, stop and save or load a workspace.
+- Inspect generated JavaScript.
+- Read local Meshtastic node name, ID, hardware and available metrics.
+- Wait for the next incoming text message.
+- Send text messages from an explicitly-run program.
+- Use the backend while no radio is connected; radio-dependent operations report
+  that the device is unavailable.
+
+The first release is educational and deliberately limited. It does not expose
+radio configuration, node discovery or persistent Blockly event handlers.
+
+## Requirements
+
+- Windows 10 or 11
+- [Node.js](https://nodejs.org/) with npm
+- [Python](https://www.python.org/) 3.10 or later
+- A Meshtastic device connected through USB serial
+
+The Windows scripts currently assume that the device appears on `COM3`. Support
+for selecting another serial port is planned but is not yet configurable.
+
+## Quick start
+
+From a Windows Command Prompt in the repository root:
+
+```bat
+setup.bat
+start.bat
+```
+
+`setup.bat` creates the Python virtual environment and installs frontend and
+backend dependencies. `start.bat` opens the frontend and backend services.
+
+Open:
+
+- Application: <http://localhost:8080>
+- Backend health: <http://127.0.0.1:8000/health>
+- API documentation: <http://127.0.0.1:8000/docs>
+
+Press `Ctrl+C` in each service window to stop the application.
+
+## Manual setup
+
+### Backend
+
 ```bat
 cd backend
 setup.bat
 start.bat
 ```
-`setup.bat` creates `backend\.venv` and installs
-`backend/requirements.txt`. `start.bat` starts Uvicorn on
-`http://127.0.0.1:8000` with automatic reload.
-The backend endpoints are:
-- `GET http://127.0.0.1:8000/health`
-- `GET http://127.0.0.1:8000/node/local`
-- `GET http://127.0.0.1:8000/node/local/field?field_name=voltage`
-- `POST http://127.0.0.1:8000/node/local/message` (send a text message)
-- API documentation: `http://127.0.0.1:8000/docs`
-In a separate terminal, start the frontend:
+
+The backend listens at <http://127.0.0.1:8000>. It can be started and queried
+without a radio; `GET /health` does not require a Meshtastic connection.
+
+Useful API routes:
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/health` | Backend status |
+| `GET` | `/node/local` | Local-node information |
+| `GET` | `/node/local/field?field_name=voltage` | One whitelisted node field |
+| `GET` | `/node/local/longname` | Local-node long name |
+| `GET` | `/node/local/shortname` | Local-node short name |
+| `GET` | `/node/local/id` | Local-node ID |
+| `POST` | `/node/local/message` | Send text from the connected node |
+| `WS` | `/ws/messages` | Incoming text-message events |
+
+### Frontend
+
+In a separate Command Prompt:
+
 ```bat
 cd frontend
-npm install
-npm start
+setup.bat
+start.bat
 ```
-The webpack development server opens the application at
-`http://localhost:8080` (the backend CORS configuration allows both
-`localhost:8080` and `127.0.0.1:8080`). A message-sending block transmits over
-the connected radio only after you explicitly run the program.
-To create a production frontend bundle instead:
+
+The development server opens <http://localhost:8080>.
+
+To create a production bundle:
+
 ```bat
 cd frontend
 npm run build
 ```
+
 The bundle is written to `frontend\dist`.
+
+## Your first program
+
+1. Start the backend and frontend.
+2. Open the application.
+3. From **Meshtastic**, add **Get local node information** to the workspace.
+4. Connect an **Add text** block that receives or combines the node value.
+5. Click **Run**.
+6. Read the result in the **Output** panel.
+
+Adding the **Send text message** block does not send immediately. The program
+must be run, and the backend applies these limits:
+
+- The message must contain visible text.
+- The message is limited to 200 UTF-8 bytes.
+- One message may be sent per second.
+
+## Troubleshooting
+
+- **The device is not found:** Verify that Windows shows the radio, close other
+  Meshtastic/serial applications, and confirm it is assigned to `COM3`.
+- **The backend is running but node information is unavailable:** Open
+  <http://127.0.0.1:8000/node/local>. A structured response should explain
+  whether the device is disconnected or the read failed.
+- **The frontend cannot reach the backend:** Ensure the backend is listening on
+  port `8000` and that no firewall rule is blocking local connections.
+- **The application starts but port 8080 is busy:** Stop the process using that
+  port or adjust the webpack configuration.
+
 ## Development checks
-The frontend currently has no automated test suite. You can verify the build with:
+
+Frontend:
+
 ```bat
 cd frontend
 npm run build
 npm test
 ```
-`npm test` is a placeholder that exits successfully and reports that no test is
-configured. Run the backend unit tests with:
+
+The frontend `npm test` command is currently a placeholder.
+
+Backend:
+
 ```bat
 cd backend
-python -m unittest discover -s tests
+.venv\Scripts\python.exe -m unittest discover -s tests
 ```
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Requirements](docs/REQUIREMENTS.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Project vision](docs/VISION.md)
+
+## License
+
+MeshtasticBlockly is released under the [MIT License](LICENSE).

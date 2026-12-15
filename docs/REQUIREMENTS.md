@@ -1,8 +1,8 @@
 # MeshtasticBlockly — Requirements
 
-**Status:** Working requirements, updated following initial prototype  
+**Status:** First-release requirements
 **Requirement identifiers:** `FR` = functional requirement; `NFR` = non-functional requirement.  
-**Note:** Requirements will be refined as the prototype develops. Requirements marked as future capabilities are not necessarily part of the initial release.
+**Note:** Requirements marked as future or candidate capabilities are not part of the first release.
 
 ## 1. Scope
 

@@ -1,6 +1,6 @@
 # MeshtasticBlockly — Architecture
 
-**Status:** Proposed architecture, updated following initial prototype  
+**Status:** Implemented architecture for the first release, with future areas noted
 **Technology direction:** TypeScript + Blockly frontend; Python + FastAPI backend.
 
 ## 1. Architectural overview
@@ -23,7 +23,7 @@ For example:
 
 These are different interaction patterns and must be handled accordingly.
 
-## 2. Proposed technology
+## 2. Technology
 
 | Area | Initial choice | Responsibility |
 |---|---|---|
@@ -219,7 +219,7 @@ The following endpoints reflect the current prototype direction.
 |---|---|---|---|
 | `GET` | `/health` | Backend health | Implemented |
 | `GET` | `/node/local` | Local-node information | Implemented |
-| `POST` | `/node/local/message` | Send a limited text message | Implemented; radio validation pending |
+| `POST` | `/node/local/message` | Send a limited text message | Implemented with backend validation |
 | `WS` | `/ws/messages` | Incoming text-message delivery | Implemented |
 
 Exact paths, connection handling and response schemas should be confirmed during implementation.
@@ -397,7 +397,7 @@ As the implementation grows, additional folders and files can be introduced wher
 | Backend health endpoint | Implemented |
 | Local-node API | Implemented |
 | Meshtastic adapter | Implemented |
-| Controlled outgoing text-message block | Implemented; radio validation pending |
+| Controlled outgoing text-message block | Implemented |
 | Incoming text-message block | Implemented |
 | Backend message event distribution | Implemented |
 | WebSocket message delivery | Implemented |
