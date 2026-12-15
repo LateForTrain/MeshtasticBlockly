@@ -46,8 +46,19 @@ const BACKEND_NODE_URL = 'http://127.0.0.1:8000/node/local';
 const BACKEND_LONGNAME_URL = 'http://127.0.0.1:8000/node/local/longname';
 const BACKEND_SHORTNAME_URL = 'http://127.0.0.1:8000/node/local/shortname';
 const BACKEND_ID_URL = 'http://127.0.0.1:8000/node/local/id';
+const BACKEND_NODE_FIELD_URL = 'http://127.0.0.1:8000/node/local/field';
 const BACKEND_SEND_MESSAGE_URL = 'http://127.0.0.1:8000/node/local/message';
 const BACKEND_MESSAGES_URL = 'ws://127.0.0.1:8000/ws/messages';
+const LOCAL_NODE_FIELDS = [
+  'long_name',
+  'short_name',
+  'node_id',
+  'hardware',
+  'battery_level',
+  'voltage',
+  'uptime_seconds',
+  'is_powered',
+];
 
 let interpreter: Interpreter | null = null;
 let executionTimer: number | undefined;
@@ -449,6 +460,96 @@ const initialiseInterpreter = (
   registerStringRequest('getLocalLongname', BACKEND_LONGNAME_URL);
   registerStringRequest('getLocalShortname', BACKEND_SHORTNAME_URL);
   registerStringRequest('getLocalId', BACKEND_ID_URL);
+
+  const getLocalNodeField = activeInterpreter.createAsyncFunction(
+    (fieldName: unknown, callback: (value: unknown) => void) => {
+      waitingForAsyncCall = true;
+
+      const completeRequest = (value: unknown) => {
+        if (interpreter !== activeInterpreter || !waitingForAsyncCall) {
+          return;
+        }
+
+        waitingForAsyncCall = false;
+        activeRequestController = null;
+        callback(value);
+        executionTimer = window.setTimeout(runBatch, 0);
+      };
+
+      if (typeof fieldName !== 'string' ||
+          LOCAL_NODE_FIELDS.indexOf(fieldName) === -1) {
+        completeRequest(`Invalid local node field: ${String(fieldName)}`);
+        return;
+      }
+
+      const controller = new AbortController();
+      activeRequestController = controller;
+      const url = `${BACKEND_NODE_FIELD_URL}?${new URLSearchParams({
+        field_name: fieldName,
+      })}`;
+
+      fetch(url, {
+        method: 'GET',
+        signal: controller.signal,
+      })
+        .then(async (response) => {
+          const data: unknown = await response.json().catch(() => null);
+          if (!response.ok) {
+            const detail = data && typeof data === 'object' &&
+                'detail' in data && typeof data.detail === 'string'
+              ? data.detail
+              : `HTTP ${response.status}`;
+            throw new Error(detail);
+          }
+
+          if (!data || typeof data !== 'object' ||
+              !('connected' in data) || typeof data.connected !== 'boolean') {
+            throw new Error('Unexpected response from the backend.');
+          }
+
+          const result = data as {
+            connected: boolean;
+            value?: unknown;
+            value_text?: unknown;
+            message?: unknown;
+          };
+          if (!result.connected) {
+            completeRequest(
+              typeof result.message === 'string'
+                ? result.message
+                : 'No device connected',
+            );
+            return;
+          }
+
+          if (typeof result.value_text === 'string') {
+            completeRequest(result.value_text);
+            return;
+          }
+
+          if (result.value === null || typeof result.value === 'string' ||
+              typeof result.value === 'number' ||
+              typeof result.value === 'boolean') {
+            completeRequest(result.value);
+            return;
+          }
+
+          throw new Error('Unexpected value from the backend.');
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+
+          const detail = error instanceof Error ? error.message : String(error);
+          console.error('Could not retrieve local node field:', detail);
+          completeRequest(`Local node information unavailable: ${detail}`);
+        });
+    },
+  );
+  activeInterpreter.setProperty(
+    globalObject,
+    'getLocalNodeField',
+    getLocalNodeField,
+  );
 
   const sendMessage = activeInterpreter.createAsyncFunction(
     (message: unknown, callback: (value: unknown) => void) => {

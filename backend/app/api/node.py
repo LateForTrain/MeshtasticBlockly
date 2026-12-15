@@ -1,7 +1,14 @@
-from fastapi import APIRouter, HTTPException
+import logging
+
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from app.models.node import LocalNodeResponse
+from app.models.node import (
+    LOCAL_NODE_FIELDS,
+    LocalNodeField,
+    LocalNodeFieldResponse,
+    LocalNodeResponse,
+)
 from app.services.node_service import MessageRateLimitError, node_service
 
 router = APIRouter()
@@ -14,6 +21,29 @@ async def get_local_node():
     """Return information about the connected local Meshtastic node."""
 
     return await node_service.get_local_node()
+
+
+@router.get("/node/local/field", response_model=LocalNodeFieldResponse)
+async def get_local_node_field(
+    field_name: LocalNodeField = Query(...),
+):
+    """Return one whitelisted field from the connected local node."""
+
+    if field_name not in LOCAL_NODE_FIELDS:
+        valid_fields = ", ".join(LOCAL_NODE_FIELDS)
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid field_name. Valid names: {valid_fields}",
+        )
+
+    try:
+        return await node_service.get_local_node_field(field_name)
+    except Exception as exc:
+        logging.exception("Failed to retrieve local node field %s.", field_name)
+        raise HTTPException(
+            status_code=503,
+            detail="Could not retrieve information from the Meshtastic device.",
+        ) from exc
 
 
 @router.get("/node/local/longname")

@@ -26,6 +26,7 @@ start.bat
 The backend endpoints are:
 - `GET http://127.0.0.1:8000/health`
 - `GET http://127.0.0.1:8000/node/local`
+- `GET http://127.0.0.1:8000/node/local/field?field_name=voltage`
 - `POST http://127.0.0.1:8000/node/local/message` (send a text message)
 - API documentation: `http://127.0.0.1:8000/docs`
 In a separate terminal, start the frontend:
@@ -52,4 +53,8 @@ npm run build
 npm test
 ```
 `npm test` is a placeholder that exits successfully and reports that no test is
-configured. The backend has no automated test command in this repository.
+configured. Run the backend unit tests with:
+```bat
+cd backend
+python -m unittest discover -s tests
+```

@@ -41,6 +41,10 @@ export const toolbox = {
         },
         {
           kind: 'block',
+          type: 'local_node_info',
+        },
+        {
+          kind: 'block',
           type: 'wait_for_next_message',
         },
         {

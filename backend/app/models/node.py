@@ -1,5 +1,30 @@
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
+
+
+LocalNodeField = Literal[
+    "long_name",
+    "short_name",
+    "node_id",
+    "hardware",
+    "battery_level",
+    "voltage",
+    "uptime_seconds",
+    "is_powered",
+]
+
+LOCAL_NODE_FIELDS = (
+    "long_name",
+    "short_name",
+    "node_id",
+    "hardware",
+    "battery_level",
+    "voltage",
+    "uptime_seconds",
+    "is_powered",
+)
 
 
 class NodeInfo(BaseModel):
@@ -38,3 +63,12 @@ class LocalNodeResponse(BaseModel):
     node: NodeInfo | None = None
     metrics: NodeMetrics | None = None
     error: ApiError | None = None
+
+
+class LocalNodeFieldResponse(BaseModel):
+    """Connection state and value for one local-node field."""
+
+    connected: bool
+    value: str | int | float | bool | None
+    value_text: str | None = None
+    message: str | None = None

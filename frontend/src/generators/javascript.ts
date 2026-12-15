@@ -38,6 +38,11 @@ forBlock['get_local_id'] = function () {
   return ['getLocalId()', Order.FUNCTION_CALL];
 };
 
+forBlock['local_node_info'] = function (block: Blockly.Block) {
+  const field = JSON.stringify(block.getFieldValue('FIELD'));
+  return [`getLocalNodeField(${field})`, Order.FUNCTION_CALL];
+};
+
 forBlock['wait_for_next_message'] = function () {
   return ['waitForNextMessage()', Order.FUNCTION_CALL];
 };

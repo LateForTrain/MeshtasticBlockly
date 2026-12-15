@@ -6,6 +6,8 @@ from app.adapters.meshtastic_adapter import MeshtasticAdapter
 from app.models.message import ReceivedMessage
 from app.models.node import (
     ApiError,
+    LocalNodeField,
+    LocalNodeFieldResponse,
     LocalNodeResponse,
 )
 
@@ -104,6 +106,29 @@ class NodeService:
             metrics=metrics,
             error=None
         )
+
+    async def get_local_node_field(
+        self,
+        field_name: LocalNodeField,
+    ) -> LocalNodeFieldResponse:
+        """Return one value from the local Meshtastic node."""
+
+        connected, value = await self.adapter.get_local_node_field(field_name)
+        if not connected:
+            return LocalNodeFieldResponse(
+                connected=False,
+                value=None,
+                message="No device connected",
+            )
+
+        if field_name == "battery_level" and value == 101:
+            return LocalNodeFieldResponse(
+                connected=True,
+                value=None,
+                value_text="Plugged in",
+            )
+
+        return LocalNodeFieldResponse(connected=True, value=value)
 
     async def get_local_longname(self) -> str | None:
         """Return the local node longname."""

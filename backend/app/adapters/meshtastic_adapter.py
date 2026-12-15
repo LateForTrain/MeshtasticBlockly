@@ -7,7 +7,7 @@ from meshtastic.serial_interface import SerialInterface
 from pubsub import pub
 
 from app.models.message import ReceivedMessage
-from app.models.node import NodeInfo, NodeMetrics
+from app.models.node import LocalNodeField, NodeInfo, NodeMetrics
 
 
 class MeshtasticAdapter:
@@ -176,6 +176,14 @@ class MeshtasticAdapter:
 
         return await asyncio.to_thread(self._read_local_node)
 
+    async def get_local_node_field(
+        self,
+        field_name: LocalNodeField,
+    ) -> tuple[bool, str | int | float | bool | None]:
+        """Retrieve one local-node field using the existing connection."""
+
+        return await asyncio.to_thread(self._read_local_node_field, field_name)
+
     async def get_local_longname(self) -> str | None:
         """Retrieve longname information using the existing connection."""
 
@@ -229,6 +237,29 @@ class MeshtasticAdapter:
             )
 
             return node, metrics
+
+    def _read_local_node_field(
+        self,
+        field_name: LocalNodeField,
+    ) -> tuple[bool, str | int | float | bool | None]:
+        """Read one field from the current local node."""
+
+        result = self._read_local_node()
+        if result is None:
+            return False, None
+
+        node, metrics = result
+        values = {
+            "long_name": node.long_name,
+            "short_name": node.short_name,
+            "node_id": node.node_id,
+            "hardware": node.hardware,
+            "battery_level": metrics.battery_level,
+            "voltage": metrics.voltage,
+            "uptime_seconds": metrics.uptime_seconds,
+            "is_powered": metrics.battery_level == 101,
+        }
+        return True, values[field_name]
 
     def _read_local_longname(self) -> str:
         """Read node longname without creating a new connection."""

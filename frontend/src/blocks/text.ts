@@ -70,6 +70,31 @@ const getLocalId = {
   helpUrl: '',
 };
 
+const localNodeInfo = {
+  type: 'local_node_info',
+  message0: 'local node %1',
+  args0: [
+    {
+      type: 'field_dropdown',
+      name: 'FIELD',
+      options: [
+        ['Name', 'long_name'],
+        ['Short name', 'short_name'],
+        ['ID', 'node_id'],
+        ['Hardware', 'hardware'],
+        ['Battery', 'battery_level'],
+        ['Voltage', 'voltage'],
+        ['Uptime (seconds)', 'uptime_seconds'],
+        ['Powered', 'is_powered'],
+      ],
+    },
+  ],
+  output: null,
+  colour: 210,
+  tooltip: 'Get one value from the connected local Meshtastic node.',
+  helpUrl: '',
+};
+
 const waitForNextMessage = {
   type: 'wait_for_next_message',
   message0: 'Wait for next text message',
@@ -103,6 +128,7 @@ export const blocks = Blockly.common.createBlockDefinitionsFromJsonArray([
   getLocalLongname,
   getLocalShortname,
   getLocalId,
+  localNodeInfo,
   waitForNextMessage,
   sendMessage,
 ]);
