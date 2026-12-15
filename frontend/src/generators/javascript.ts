@@ -41,3 +41,11 @@ forBlock['get_local_id'] = function () {
 forBlock['wait_for_next_message'] = function () {
   return ['waitForNextMessage()', Order.FUNCTION_CALL];
 };
+
+forBlock['send_message'] = function (
+  block: Blockly.Block,
+  generator: Blockly.CodeGenerator,
+) {
+  const text = generator.valueToCode(block, 'TEXT', Order.NONE) || "''";
+  return `addText(sendMessage(${text}));\n`;
+};

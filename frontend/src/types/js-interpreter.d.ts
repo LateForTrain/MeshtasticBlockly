@@ -17,8 +17,10 @@ declare module 'js-interpreter' {
       nativeFunction: (...args: unknown[]) => unknown,
     ): unknown;
 
-    createAsyncFunction(
-      nativeFunction: (callback: (value: unknown) => void) => void,
+    createAsyncFunction<TArgs extends unknown[]>(
+      nativeFunction: (
+        ...args: [...TArgs, callback: (value: unknown) => void]
+      ) => void,
     ): unknown;
 
     setProperty(

@@ -10,7 +10,7 @@ The initial product is a local application with a Blockly-based frontend and a P
 
 The application provides a visual programming environment where users can create and execute programs without needing prior knowledge of Python, serial communication or LoRa networking.
 
-The first development milestone is a working visual programming environment with a deliberately limited execution model. Initial Meshtastic functionality should be read-only.
+The first development milestone is a working visual programming environment with a deliberately limited execution model. Node information blocks are read-only. A separate controlled text-send block is available only through explicit program execution, with payload and rate limits; changing radio configuration is not supported.
 
 The architecture must eventually support both:
 
@@ -46,7 +46,7 @@ The architecture must eventually support both:
 
 - **FR-015** The backend shall provide a health/status endpoint.
 - **FR-016** The backend shall expose information about the connected local Meshtastic node.
-- **FR-017** The initial Meshtastic blocks shall be read-only.
+- **FR-017** Node-information blocks shall be read-only; any message transmission shall use an explicit, controlled operation.
 - **FR-018** Initial node information should include available local-node identity and basic metrics, such as battery level, voltage, channel utilisation and uptime, where the connected device/library makes those values available.
 - **FR-019** The backend shall report unavailable or unknown values honestly rather than inventing defaults.
 - **FR-020** The application shall communicate with the backend through a documented interface.
@@ -64,14 +64,15 @@ The architecture must eventually support both:
 - **FR-032** The event mechanism shall support registration and removal of program event handlers.
 - **FR-033** Events shall be delivered to the appropriate registered program handlers.
 - **FR-034** Event payloads shall use defined application-level data structures rather than exposing raw Meshtastic library objects to generated programs.
+- **FR-035** A user shall explicitly run a program to transmit a text message; the backend shall reject empty messages, messages over 200 UTF-8 bytes and transmissions more frequent than once per second.
 
-### 2.5 Future capabilities
+### 2.5 Remaining candidate capabilities
 
-The following are candidate capabilities and are not part of the initial read-only milestone:
+The following candidates are not yet part of the current prototype:
 
-- Receiving and handling incoming messages.
+- Persistent event handlers for incoming messages.
 - Discovering and exploring other nodes.
-- Sending messages through controlled blocks.
+- Additional message-sending controls and feedback beyond the initial limited text-send block.
 - Working with sensor and GPS data.
 - Event-driven programs and simple game logic.
 - A simulation mode that allows learning without a physical radio.
@@ -104,7 +105,7 @@ The first usable prototype should demonstrate that:
 7. The backend can connect to a supported Meshtastic serial device and return local-node information.
 8. The frontend can request and display selected local-node information through the backend.
 9. A disconnected device or unavailable backend produces a comprehensible error rather than an application crash.
-10. No initial block can send a radio message or change radio configuration.
+10. A text message can be transmitted only through an explicit send block and Run action, within backend-enforced payload and rate limits; no block can change radio configuration.
 
 Event delivery and event-driven Blockly programs are not required to pass this initial acceptance milestone.
 

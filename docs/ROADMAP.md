@@ -1,21 +1,21 @@
 # MeshtasticBlockly — Roadmap
 
-**Status:** Active development; local-node read-only prototype implemented
-**Last reviewed:** 2026-12-13
+**Status:** Active development; read-only node information and controlled text transmission implemented
+**Last reviewed:** 2026-12-15
 **Approach:** Build and verify small increments. Keep the first release deliberately limited.
 
 This roadmap describes a proposed sequence, not fixed dates. Each phase should produce something testable before the next phase expands the scope.
 
 ## Repository snapshot
 
-The repository has a working frontend/backend prototype through the initial Meshtastic local-node integration.
+The repository has a working frontend/backend prototype with local-node information, incoming text messages and controlled outgoing text messages.
 
-- **Implemented:** Blockly workspace and toolbox, code generation, local save/load, Run/Stop execution, instruction limits, responsive batched execution, FastAPI health and local-node endpoints, Meshtastic COM3 adapter, automatic reconnection, backend status block, and local-node information block.
+- **Implemented:** Blockly workspace and toolbox, code generation, local save/load, Run/Stop/Pause execution, instruction limits, responsive batched execution, FastAPI health and local-node endpoints, Meshtastic COM3 adapter, automatic reconnection, backend status and local-node blocks, application-level message events, WebSocket message delivery, incoming-message wait block, and controlled outgoing text-message block.
 - **Verified:** The production frontend build succeeds. The repository has no automated frontend or backend test suite.
-- **Not yet implemented:** WebSocket events, Blockly event handlers, node discovery, message sending, simulation mode, automated tests, a beginner-first project, and packaging.
-- **Current evidence gap:** No real Meshtastic radio or serial-device test is recorded in the repository.
+- **Not yet implemented:** Persistent Blockly event handlers, node discovery, simulation mode, automated tests, a beginner-first project, and packaging.
+- **Current evidence gap:** Neither outgoing message transmission nor local-node reads have recorded real-radio validation in the repository.
 
-Phase 0 through Phase 2 are substantially complete. The controlled execution work in Phase 3 and the initial read-only integration in Phase 4 are partially complete, with event lifecycle and real-device validation remaining.
+Phase 0 through Phase 4 are substantially complete. Controlled execution and device integration remain open in their recorded test and real-device validation areas. Phase 5 has an initial working message-event path, while persistent Blockly event handlers and recorded event testing remain open.
 
 ## Phase 0 — Repository and project foundation
 
@@ -68,7 +68,7 @@ Phase 0 through Phase 2 are substantially complete. The controlled execution wor
 
 ## Phase 3 — Controlled program execution
 
-**Status:** Core implementation complete; event lifecycle remains open.
+**Status:** Core implementation complete; recorded repeated-loop/infinite-loop coverage and persistent event-handler lifecycle remain open.
 
 **Goal:** Allow users to run programs deliberately and safely.
 
@@ -83,13 +83,13 @@ Phase 0 through Phase 2 are substantially complete. The controlled execution wor
 - [x] Define the application API available to generated programs.
 - [x] Implement a controlled bridge for asynchronous backend operations.
 - [x] Handle program errors and backend failures.
-- [ ] Define execution lifecycle behaviour for programs that wait for events.
+- [x] Define execution lifecycle behaviour for programs that wait for events.
 
 **Exit criteria:** Supported programs can run and stop reliably without unrestricted access to browser or backend capabilities.
 
 ## Phase 4 — Frontend/backend integration
 
-**Status:** Initial read-only integration implemented; device validation remains.
+**Status:** Initial read-only integration implemented; real-device validation remains.
 
 **Goal:** Make selected backend information available to Blockly programs.
 
@@ -107,22 +107,24 @@ Phase 0 through Phase 2 are substantially complete. The controlled execution wor
 
 ## Phase 5 — Event-driven architecture
 
+**Status:** Initial message-event delivery implemented; persistent Blockly handlers and recorded event testing remain open.
+
 **Goal:** Enable Blockly programs to respond to events arriving independently of their execution sequence.
 
 This phase establishes the foundation for receiving Meshtastic messages and other device events.
 
-- [ ] Define a common application event structure.
-- [ ] Implement a backend event broker.
-- [ ] Define initial event types and payloads.
-- [ ] Implement event publication from backend services.
-- [ ] Implement WebSocket event delivery.
-- [ ] Add a frontend WebSocket client.
+- [x] Define a common application event structure.
+- [x] Implement a backend event broker.
+- [x] Define initial event types and payloads.
+- [x] Implement event publication from backend services.
+- [x] Implement WebSocket event delivery.
+- [x] Add a frontend WebSocket client.
 - [ ] Define how Blockly programs register event handlers.
-- [ ] Integrate event delivery with JS-Interpreter.
-- [ ] Define how event handlers are removed when a program stops.
+- [x] Integrate event delivery with JS-Interpreter.
+- [x] Define how event handlers are removed when a program stops.
 - [ ] Test with simulated events before connecting a real radio.
 - [ ] Test multiple events, disconnection and reconnection.
-- [ ] Connect incoming Meshtastic messages to the event system.
+- [x] Connect incoming Meshtastic messages to the event system.
 
 **Exit criteria:** A running Blockly program can register an event handler and respond to simulated and real Meshtastic events without polling the radio.
 
@@ -148,7 +150,7 @@ Candidate features:
 
 - [ ] Node discovery and Mesh Explorer blocks.
 - [ ] Incoming-message event blocks.
-- [ ] Controlled message-sending blocks.
+- [x] Controlled message-sending blocks.
 - [ ] Sensor and GPS information.
 - [ ] Conditions, loops and event-driven examples.
 - [ ] Treasure Hunt or other mesh-based learning projects.
@@ -170,7 +172,7 @@ Each feature should have its own requirements, safety review and acceptance crit
 
 ## Roadmap principles
 
-- Do not add radio-transmission features before the read-only foundation is reliable.
+- Keep radio-transmission features tightly scoped and rate-limited; validate them with real devices before expanding their capabilities.
 - Do not confuse generated code with safely executable code.
 - Prefer a small working feature over a large unfinished framework.
 - Treat commands and events as separate interaction patterns.

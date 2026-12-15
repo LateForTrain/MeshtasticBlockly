@@ -43,6 +43,10 @@ export const toolbox = {
           kind: 'block',
           type: 'wait_for_next_message',
         },
+        {
+          kind: 'block',
+          type: 'send_message',
+        },
       ],
     },
     // {

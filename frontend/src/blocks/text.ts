@@ -79,6 +79,23 @@ const waitForNextMessage = {
   helpUrl: '',
 };
 
+const sendMessage = {
+  type: 'send_message',
+  message0: 'Send text message %1',
+  args0: [
+    {
+      type: 'input_value',
+      name: 'TEXT',
+      check: 'String',
+    },
+  ],
+  previousStatement: null,
+  nextStatement: null,
+  colour: 210,
+  tooltip: 'Transmit this text from the connected Meshtastic node when the program runs. Limited to 200 UTF-8 bytes and one message per second.',
+  helpUrl: '',
+};
+
 export const blocks = Blockly.common.createBlockDefinitionsFromJsonArray([
   addText,
   getBackendStatus,
@@ -87,5 +104,6 @@ export const blocks = Blockly.common.createBlockDefinitionsFromJsonArray([
   getLocalShortname,
   getLocalId,
   waitForNextMessage,
+  sendMessage,
 ]);
 

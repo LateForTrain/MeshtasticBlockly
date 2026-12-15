@@ -1,7 +1,9 @@
 # MeshtasticBlockly
 MeshtasticBlockly is a local Blockly application for building and running
-read-only Meshtastic programs. The frontend is a TypeScript/Blockly application,
-and the Python FastAPI backend reports health and local-node information.
+Meshtastic programs. The frontend is a TypeScript/Blockly application, and the
+Python FastAPI backend reports health and local-node information. An explicit
+send-text block can transmit a message when a program is run; sending is limited
+to 200 UTF-8 bytes and one message per second.
 ## Prerequisites
 - Node.js and npm
 - Python 3.10 or later
@@ -24,6 +26,7 @@ start.bat
 The backend endpoints are:
 - `GET http://127.0.0.1:8000/health`
 - `GET http://127.0.0.1:8000/node/local`
+- `POST http://127.0.0.1:8000/node/local/message` (send a text message)
 - API documentation: `http://127.0.0.1:8000/docs`
 In a separate terminal, start the frontend:
 ```bat
@@ -33,7 +36,8 @@ npm start
 ```
 The webpack development server opens the application at
 `http://localhost:8080` (the backend CORS configuration allows both
-`localhost:8080` and `127.0.0.1:8080`).
+`localhost:8080` and `127.0.0.1:8080`). A message-sending block transmits over
+the connected radio only after you explicitly run the program.
 To create a production frontend bundle instead:
 ```bat
 cd frontend

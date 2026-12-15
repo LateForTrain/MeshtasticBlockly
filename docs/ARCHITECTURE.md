@@ -219,6 +219,7 @@ The following endpoints reflect the current prototype direction.
 |---|---|---|---|
 | `GET` | `/health` | Backend health | Implemented |
 | `GET` | `/node/local` | Local-node information | Implemented |
+| `POST` | `/node/local/message` | Send a limited text message | Implemented; radio validation pending |
 | `WS` | `/ws/messages` | Incoming text-message delivery | Implemented |
 
 Exact paths, connection handling and response schemas should be confirmed during implementation.
@@ -344,7 +345,10 @@ The event flow must not depend on the Blockly program continuously polling the r
 
 ## 8. Safety boundaries
 
-The initial release should be read-only.
+Node information remains read-only. The explicit `Send text message` block
+transmits only when the user runs the program. The backend rejects blank
+messages, messages over 200 UTF-8 bytes, and sends more frequent than once per
+second. Radio configuration is not exposed.
 
 Future operations that transmit messages or alter device configuration require explicit design work, including:
 
@@ -393,6 +397,7 @@ As the implementation grows, additional folders and files can be introduced wher
 | Backend health endpoint | Implemented |
 | Local-node API | Implemented |
 | Meshtastic adapter | Implemented |
+| Controlled outgoing text-message block | Implemented; radio validation pending |
 | Incoming text-message block | Implemented |
 | Backend message event distribution | Implemented |
 | WebSocket message delivery | Implemented |

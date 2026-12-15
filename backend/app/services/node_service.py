@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import time
 
 from app.adapters.meshtastic_adapter import MeshtasticAdapter
 from app.models.message import ReceivedMessage
@@ -9,6 +10,10 @@ from app.models.node import (
 )
 
 
+class MessageRateLimitError(Exception):
+    """Raised when outgoing messages are sent too frequently."""
+
+
 class NodeService:
     """Provides application-level operations for the local node."""
 
@@ -16,6 +21,8 @@ class NodeService:
         self.adapter = adapter
         self._message_loop = None
         self._message_subscribers = set()
+        self._message_send_lock = asyncio.Lock()
+        self._last_message_sent_at: float | None = None
 
     async def start(self):
         """Start the Meshtastic connection and reconnection loop."""
@@ -126,12 +133,23 @@ class NodeService:
             return None
 
     async def send_message(self, message:str) -> None:
-        """Send text message on connected unit"""
+        """Send a text message, limiting transmissions to one per second."""
 
-        try:
-            await self.adapter.send_message(message)
-        except Exception:
-            logging.exception("Failed to send message.")
-            raise
+        async with self._message_send_lock:
+            now = time.monotonic()
+            if (
+                self._last_message_sent_at is not None
+                and now - self._last_message_sent_at < 1
+            ):
+                raise MessageRateLimitError(
+                    "Please wait at least one second between messages."
+                )
+            self._last_message_sent_at = now
+
+            try:
+                await self.adapter.send_message(message)
+            except Exception:
+                logging.exception("Failed to send message.")
+                raise
 
 node_service = NodeService(MeshtasticAdapter(port="COM3"))

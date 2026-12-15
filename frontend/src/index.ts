@@ -46,6 +46,7 @@ const BACKEND_NODE_URL = 'http://127.0.0.1:8000/node/local';
 const BACKEND_LONGNAME_URL = 'http://127.0.0.1:8000/node/local/longname';
 const BACKEND_SHORTNAME_URL = 'http://127.0.0.1:8000/node/local/shortname';
 const BACKEND_ID_URL = 'http://127.0.0.1:8000/node/local/id';
+const BACKEND_SEND_MESSAGE_URL = 'http://127.0.0.1:8000/node/local/message';
 const BACKEND_MESSAGES_URL = 'ws://127.0.0.1:8000/ws/messages';
 
 let interpreter: Interpreter | null = null;
@@ -448,6 +449,58 @@ const initialiseInterpreter = (
   registerStringRequest('getLocalLongname', BACKEND_LONGNAME_URL);
   registerStringRequest('getLocalShortname', BACKEND_SHORTNAME_URL);
   registerStringRequest('getLocalId', BACKEND_ID_URL);
+
+  const sendMessage = activeInterpreter.createAsyncFunction(
+    (message: unknown, callback: (value: unknown) => void) => {
+      waitingForAsyncCall = true;
+
+      const controller = new AbortController();
+      activeRequestController = controller;
+
+      const completeRequest = (result: string) => {
+        if (interpreter !== activeInterpreter || !waitingForAsyncCall) {
+          return;
+        }
+
+        waitingForAsyncCall = false;
+        activeRequestController = null;
+        callback(result);
+        executionTimer = window.setTimeout(runBatch, 0);
+      };
+
+      fetch(BACKEND_SEND_MESSAGE_URL, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: String(message ?? '')}),
+        signal: controller.signal,
+      })
+        .then(async (response) => {
+          const data: unknown = await response.json().catch(() => null);
+          if (!response.ok) {
+            const detail = data && typeof data === 'object' &&
+                'detail' in data && typeof data.detail === 'string'
+              ? data.detail
+              : `HTTP ${response.status}`;
+            throw new Error(detail);
+          }
+
+          if (!data || typeof data !== 'object' ||
+              !('success' in data) || data.success !== true) {
+            throw new Error('Unexpected response from the backend.');
+          }
+
+          completeRequest('Message sent.');
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+
+          const detail = error instanceof Error ? error.message : String(error);
+          console.error('Could not send Meshtastic message:', detail);
+          completeRequest(`Message not sent: ${detail}`);
+        });
+    },
+  );
+  activeInterpreter.setProperty(globalObject, 'sendMessage', sendMessage);
 };
 
 const runBatch = () => {
