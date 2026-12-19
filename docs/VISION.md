@@ -58,6 +58,12 @@ These are illustrative ideas, not a commitment that all will be part of the firs
 - **Treasure Hunt** — use messages, simple logic, and possibly location information in a mesh-based game.
 - **Environmental Monitor** — combine sensor readings with simple conditions and outputs.
 
+The repository currently includes three loadable starter projects: a simple
+message sender, a simple message receiver, and a more advanced example that
+checks backend availability and inspects received packet fields. See
+[`examples/how_to_use.md`](../examples/how_to_use.md) for setup, usage and
+transmission-safety notes.
+
 ## 7. What this project is not
 
 At this stage, MeshtasticBlockly is not intended to be:

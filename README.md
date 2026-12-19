@@ -12,7 +12,11 @@ controlled text messages.
 - Run, pause, stop and save or load a workspace.
 - Inspect generated JavaScript.
 - Read local Meshtastic node name, ID, hardware and available metrics.
+- Check backend availability in a Blockly condition before running other
+  operations.
 - Wait for the next incoming text message.
+- Wait for a message packet and inspect its text, sender, channel, SNR, RSSI,
+  hop limit and packet ID.
 - Send text messages from an explicitly-run program.
 - Use the backend while no radio is connected; radio-dependent operations report
   that the device is unavailable.
@@ -71,7 +75,7 @@ Useful API routes:
 | `GET` | `/node/local/shortname` | Local-node short name |
 | `GET` | `/node/local/id` | Local-node ID |
 | `POST` | `/node/local/message` | Send text from the connected node |
-| `WS` | `/ws/messages` | Incoming text-message events |
+| `WS` | `/ws/messages` | Incoming text-message events, including available sender and packet metadata |
 
 ### Frontend
 
@@ -109,6 +113,12 @@ must be run, and the backend applies these limits:
 - The message must contain visible text.
 - The message is limited to 200 UTF-8 bytes.
 - One message may be sent per second.
+
+## Example projects
+
+Load the ready-made projects in [`examples/`](examples/) using the application's
+**Load** button. The [example guide](examples/how_to_use.md) explains what each
+project does, how to run it, and how to avoid sending a message unintentionally.
 
 ## Troubleshooting
 

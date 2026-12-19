@@ -177,4 +177,4 @@ class NodeService:
                 logging.exception("Failed to send message.")
                 raise
 
-node_service = NodeService(MeshtasticAdapter(port="COM3"))
+node_service = NodeService(MeshtasticAdapter())

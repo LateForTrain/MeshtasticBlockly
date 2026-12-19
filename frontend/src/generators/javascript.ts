@@ -22,6 +22,10 @@ forBlock['get_backend_status'] = function () {
   return 'addText(getBackendStatus());\n';
 };
 
+forBlock['is_backend_available'] = function () {
+  return ['isBackendAvailable()', Order.FUNCTION_CALL];
+};
+
 forBlock['get_local_node'] = function () {
   return ['getLocalNode()', Order.FUNCTION_CALL];
 };
@@ -45,6 +49,19 @@ forBlock['local_node_info'] = function (block: Blockly.Block) {
 
 forBlock['wait_for_next_message'] = function () {
   return ['waitForNextMessage()', Order.FUNCTION_CALL];
+};
+
+forBlock['wait_for_next_packet'] = function () {
+  return ['waitForNextPacket()', Order.FUNCTION_CALL];
+};
+
+forBlock['received_message_field'] = function (
+  block: Blockly.Block,
+  generator: Blockly.CodeGenerator,
+) {
+  const packet = generator.valueToCode(block, 'PACKET', Order.NONE) || 'null';
+  const field = JSON.stringify(block.getFieldValue('FIELD'));
+  return [`${packet}[${field}]`, Order.MEMBER];
 };
 
 forBlock['send_message'] = function (

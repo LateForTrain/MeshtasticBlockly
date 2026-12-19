@@ -25,6 +25,10 @@ export const toolbox = {
         },
         {
           kind: 'block',
+          type: 'is_backend_available',
+        },
+        {
+          kind: 'block',
           type: 'get_local_node',
         },
         {
@@ -46,6 +50,14 @@ export const toolbox = {
         {
           kind: 'block',
           type: 'wait_for_next_message',
+        },
+        {
+          kind: 'block',
+          type: 'wait_for_next_packet',
+        },
+        {
+          kind: 'block',
+          type: 'received_message_field',
         },
         {
           kind: 'block',

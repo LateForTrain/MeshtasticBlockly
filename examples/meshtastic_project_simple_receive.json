@@ -1,0 +1,69 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "get_backend_status",
+        "id": "p2(genxba$lf=Ed=9A*z",
+        "x": 86,
+        "y": -1134,
+        "next": {
+          "block": {
+            "type": "add_text",
+            "id": ".i]2qtJmrUepT*Ck5goR",
+            "inputs": {
+              "TEXT": {
+                "shadow": {
+                  "type": "text",
+                  "id": "%fAgtC2))ScVi!o9ak}4",
+                  "fields": {
+                    "TEXT": "abc"
+                  }
+                },
+                "block": {
+                  "type": "get_local_node",
+                  "id": "N[IWUaBl.9d,`g$g3jo@"
+                }
+              }
+            },
+            "next": {
+              "block": {
+                "type": "add_text",
+                "id": "yqE{FK}7@wRR0ANvYoX:",
+                "inputs": {
+                  "TEXT": {
+                    "shadow": {
+                      "type": "text",
+                      "id": "grfSn+E%i=H/Y?4rqI{R",
+                      "fields": {
+                        "TEXT": "abc"
+                      }
+                    },
+                    "block": {
+                      "type": "wait_for_next_packet",
+                      "id": "(U4dY.X{]jy:P+w(+G#n"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name": "Listen",
+      "id": "_T]wWxtSQHF!*.Fn{l]B"
+    },
+    {
+      "name": "Send",
+      "id": "*f?haqG_]y*WHx6IL7}W"
+    },
+    {
+      "name": "packet",
+      "id": "dTV#n}({3_%|tq38!:gn"
+    }
+  ]
+}

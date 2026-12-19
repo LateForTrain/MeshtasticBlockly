@@ -67,8 +67,9 @@ let waitingForAsyncCall = false;
 let executionPaused = false;
 let activeRequestController: AbortController | null = null;
 let messageSocket: WebSocket | null = null;
-let messageQueue: string[] = [];
-let messageWaiter: ((value: unknown) => void) | null = null;
+type ReceivedPacket = Record<string, unknown> & {text: string};
+let messageQueue: ReceivedPacket[] = [];
+let messageWaiter: ((packet: ReceivedPacket) => void) | null = null;
 
 const closeMessageConnection = () => {
   const socket = messageSocket;
@@ -195,11 +196,11 @@ const initialiseInterpreter = (
           throw new Error('Unexpected message event shape.');
         }
 
-        const text = messageData.text;
+        const packet = messageData as ReceivedPacket;
         if (messageWaiter) {
           const waiter = messageWaiter;
           messageWaiter = null;
-          waiter(text);
+          waiter(packet);
           return;
         }
 
@@ -207,7 +208,7 @@ const initialiseInterpreter = (
           messageQueue.shift();
           console.warn('Dropping the oldest queued incoming message.');
         }
-        messageQueue.push(text);
+        messageQueue.push(packet);
       } catch (error) {
         console.error('Could not process an incoming message event:', error);
         appendOutput('Ignored an invalid message event from the backend.');
@@ -230,37 +231,57 @@ const initialiseInterpreter = (
     };
   };
 
-  const waitForNextMessage = activeInterpreter.createAsyncFunction(
-    (callback: (value: unknown) => void) => {
-      waitingForAsyncCall = true;
+  const requestNextPacket = (
+    onPacket: (packet: ReceivedPacket) => void,
+  ) => {
+    waitingForAsyncCall = true;
 
-      const completeRequest = (text: string) => {
-        if (interpreter !== activeInterpreter || !waitingForAsyncCall) {
-          return;
-        }
-
-        waitingForAsyncCall = false;
-        messageWaiter = null;
-        callback(text);
-        executionTimer = window.setTimeout(runBatch, 0);
-      };
-
-      const queuedMessage = messageQueue.shift();
-      if (queuedMessage !== undefined) {
-        window.setTimeout(() => completeRequest(queuedMessage), 0);
+    const completeRequest = (packet: ReceivedPacket) => {
+      if (interpreter !== activeInterpreter || !waitingForAsyncCall) {
         return;
       }
 
-      messageWaiter = (value: unknown) => {
-        completeRequest(String(value));
-      };
-      openMessageConnection();
+      waitingForAsyncCall = false;
+      messageWaiter = null;
+      onPacket(packet);
+      executionTimer = window.setTimeout(runBatch, 0);
+    };
+
+    const queuedPacket = messageQueue.shift();
+    if (queuedPacket !== undefined) {
+      window.setTimeout(() => completeRequest(queuedPacket), 0);
+      return;
+    }
+
+    messageWaiter = completeRequest;
+    openMessageConnection();
+  };
+
+  const waitForNextMessage = activeInterpreter.createAsyncFunction(
+    (callback: (value: unknown) => void) => {
+      requestNextPacket((packet) => callback(packet.text));
     },
   );
   activeInterpreter.setProperty(
     globalObject,
     'waitForNextMessage',
     waitForNextMessage,
+  );
+
+  const waitForNextPacket = activeInterpreter.createAsyncFunction(
+    (callback: (value: unknown) => void) => {
+      requestNextPacket((packet) => {
+        const interpreterWithConversion = activeInterpreter as unknown as {
+          nativeToPseudo: (value: unknown) => unknown;
+        };
+        callback(interpreterWithConversion.nativeToPseudo(packet));
+      });
+    },
+  );
+  activeInterpreter.setProperty(
+    globalObject,
+    'waitForNextPacket',
+    waitForNextPacket,
   );
 
   // Display text and structured objects in the output panel.
@@ -338,6 +359,49 @@ const initialiseInterpreter = (
     globalObject,
     'getBackendStatus',
     getBackendStatus,
+  );
+
+  const isBackendAvailable = activeInterpreter.createAsyncFunction(
+    (callback: (value: unknown) => void) => {
+      waitingForAsyncCall = true;
+
+      const controller = new AbortController();
+      activeRequestController = controller;
+
+      const completeRequest = (available: boolean) => {
+        if (interpreter !== activeInterpreter || !waitingForAsyncCall) {
+          return;
+        }
+
+        waitingForAsyncCall = false;
+        activeRequestController = null;
+        callback(available);
+        executionTimer = window.setTimeout(runBatch, 0);
+      };
+
+      fetch(BACKEND_HEALTH_URL, {
+        method: 'GET',
+        signal: controller.signal,
+      })
+        .then(async (response) => {
+          if (!response.ok) {
+            completeRequest(false);
+            return;
+          }
+
+          const data = await response.json() as {status?: string};
+          completeRequest(data.status === 'ok');
+        })
+        .catch(() => {
+          if (controller.signal.aborted) return;
+          completeRequest(false);
+        });
+    },
+  );
+  activeInterpreter.setProperty(
+    globalObject,
+    'isBackendAvailable',
+    isBackendAvailable,
   );
 
   // Retrieve the complete local node response.

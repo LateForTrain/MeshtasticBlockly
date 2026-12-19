@@ -1,18 +1,18 @@
 # MeshtasticBlockly — Roadmap
 
 **Status:** First-release preparation
-**Last reviewed:** 2026-12-15
+**Last reviewed:** 2026-12-19
 **Approach:** Keep the first release deliberately limited and verify the core Windows setup experience.
 
 This roadmap describes a proposed sequence, not fixed dates. Each phase should produce something testable before the next phase expands the scope.
 
 ## Repository snapshot
 
-The repository has a working frontend/backend prototype with local-node information, incoming text messages and controlled outgoing text messages.
+The repository has a working frontend/backend prototype with local-node information, incoming message packets and controlled outgoing text messages.
 
-- **Implemented:** Blockly workspace and toolbox, code generation, local save/load, Run/Stop/Pause execution, instruction limits, responsive batched execution, FastAPI health and local-node endpoints, Meshtastic COM3 adapter, automatic reconnection, backend status and local-node blocks, application-level message events, WebSocket message delivery, incoming-message wait block, and controlled outgoing text-message block.
-- **Verified:** The production frontend build succeeds. The repository has no automated frontend or backend test suite.
-- **Not yet implemented:** Persistent Blockly event handlers, node discovery, simulation mode, automated tests, a beginner-first project, and packaging.
+- **Implemented:** Blockly workspace and toolbox, code generation, local save/load, Run/Stop/Pause execution, instruction limits, responsive batched execution, FastAPI health and local-node endpoints, Meshtastic serial auto-detection and automatic reconnection, backend status and local-node blocks, application-level message events, WebSocket delivery of text and packet metadata, incoming text and packet wait blocks, packet field selection, and controlled outgoing text-message block.
+- **Verified:** The production frontend build succeeds. Backend unit tests are present; the frontend `npm test` command is still a placeholder.
+- **Not yet implemented:** Persistent Blockly event handlers, node discovery, simulation mode, frontend automated tests, first-time user testing and refinement, and packaging.
 - **Current evidence gap:** Neither outgoing message transmission nor local-node reads have recorded real-radio validation in the repository.
 
 Phase 0 through Phase 4 are substantially complete. Controlled execution and device integration remain open in their recorded test and real-device validation areas. Phase 5 has an initial working message-event path, while persistent Blockly event handlers and recorded event testing remain open.
@@ -98,6 +98,7 @@ Phase 0 through Phase 4 are substantially complete. Controlled execution and dev
 - [x] Display backend and device connection status.
 - [x] Implement asynchronous communication between the execution environment and backend.
 - [x] Add an initial backend status block.
+- [x] Add a Boolean backend-availability block for program conditions.
 - [x] Add an initial read-only Meshtastic block.
 - [x] Read local-node information through the backend.
 - [x] Display results and errors in the application.
@@ -107,7 +108,7 @@ Phase 0 through Phase 4 are substantially complete. Controlled execution and dev
 
 ## Phase 5 — Event-driven architecture
 
-**Status:** Initial message-event delivery implemented; persistent Blockly handlers and recorded event testing remain open.
+**Status:** Message-event delivery, including packet metadata, is implemented; persistent Blockly handlers and recorded event testing remain open.
 
 **Goal:** Enable Blockly programs to respond to events arriving independently of their execution sequence.
 
@@ -125,22 +126,26 @@ This phase establishes the foundation for receiving Meshtastic messages and othe
 - [ ] Test with simulated events before connecting a real radio.
 - [ ] Test multiple events, disconnection and reconnection.
 - [x] Connect incoming Meshtastic messages to the event system.
+- [x] Include sender identifiers, channel, SNR, RSSI, hop limit and packet ID in received text-message data when available.
+- [x] Expose structured message packets and selectable fields to Blockly programs.
 
 **Exit criteria:** A running Blockly program can register an event handler and respond to simulated and real Meshtastic events without polling the radio.
 
 ## Phase 6 — First beginner experience
 
+**Status:** Beginner guide and starter projects are available; testing with a new user and incorporating feedback remain.
+
 **Goal:** Make the application understandable and rewarding for a new user.
 
-- [ ] Create a short first-use path.
-- [ ] Provide a simple example such as Radio Hello.
-- [ ] Explain device connection status and common errors.
-- [ ] Add useful block descriptions and labels.
-- [ ] Provide example projects that users can load immediately.
+- [x] Create a short first-use path in the README and example guide.
+- [x] Provide simple send and receive examples, plus a more advanced packet example.
+- [x] Explain backend and device connection status and common errors in the example guide.
+- [x] Add useful block descriptions and labels through Blockly block tooltips.
+- [x] Provide example projects that users can load immediately from the application.
 - [ ] Test the experience with someone unfamiliar with Blockly and Meshtastic.
 - [ ] Refine based on observed difficulties.
 
-**Exit criteria:** A beginner can complete a simple task with minimal guidance.
+**Exit criteria:** A beginner can complete a simple task with minimal guidance. The guide and example files are in place, but the exit criteria remain unverified until a beginner tries them and feedback is incorporated.
 
 ## Phase 7 — Expand learning capabilities
 

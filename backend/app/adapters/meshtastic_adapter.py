@@ -15,7 +15,7 @@ class MeshtasticAdapter:
 
     RETRY_INTERVAL = 5
 
-    def __init__(self, port: str = ""):
+    def __init__(self, port: str | None = None):
         self.port = port
         self.interface = None
         self._lock = threading.Lock()
@@ -117,6 +117,10 @@ class MeshtasticAdapter:
                 sender_id=packet.get("fromId"),
                 sender=str(sender) if sender is not None else None,
                 channel=int(channel) if channel is not None else None,
+                snr=packet.get("rxSnr"),
+                rssi=packet.get("rxRssi"),
+                hop_limit=packet.get("hopLimit"),
+                packet_id=packet.get("id"),
             )
         except (TypeError, ValueError):
             logging.exception("Could not translate a received Meshtastic message.")
@@ -143,17 +147,27 @@ class MeshtasticAdapter:
 
                 self.interface = interface
 
-            logging.info(
-                "Connected to Meshtastic device on %s.",
-                self.port
-            )
+            detected_port = getattr(interface, "devPath", None) or self.port
+            if detected_port is None:
+                logging.info("Connected to Meshtastic device.")
+            else:
+                logging.info(
+                    "Connected to Meshtastic device on %s.",
+                    detected_port,
+                )
 
         except Exception as exc:
-            logging.warning(
-                "Meshtastic device unavailable on %s: %s",
-                self.port,
-                exc
-            )
+            if self.port is None:
+                logging.warning(
+                    "Meshtastic serial device auto-detection failed: %s",
+                    exc,
+                )
+            else:
+                logging.warning(
+                    "Meshtastic device unavailable on %s: %s",
+                    self.port,
+                    exc,
+                )
 
     def _close_interface(self):
         """Close and release the current serial interface."""

@@ -220,7 +220,7 @@ The following endpoints reflect the current prototype direction.
 | `GET` | `/health` | Backend health | Implemented |
 | `GET` | `/node/local` | Local-node information | Implemented |
 | `POST` | `/node/local/message` | Send a limited text message | Implemented with backend validation |
-| `WS` | `/ws/messages` | Incoming text-message delivery | Implemented |
+| `WS` | `/ws/messages` | Incoming text-message events with packet metadata | Implemented |
 
 Exact paths, connection handling and response schemas should be confirmed during implementation.
 
@@ -333,13 +333,17 @@ The exact Blockly block structure, event registration mechanism and interpreter 
 3. The adapter translates it into an application-level event.
 4. The event is published to the backend event broker.
 5. The backend delivers the event through the WebSocket connection.
-6. The frontend validates the event and queues its text.
-7. A running `Wait for next text message` block resumes with that text.
-8. The Blockly program continues and can use or display the received text.
+6. The frontend validates the event and queues the structured message packet.
+7. `Wait for next text message` resumes with its text, or `Wait for next message packet` returns the packet for field selection.
+8. The Blockly program can use or display the text and available packet metadata.
 
-The current receive block waits for one message as a value. Persistent event
-handler blocks, including registration and removal of multiple handlers, remain
-future work.
+The current packet fields are text, sender ID, sender node number, channel,
+SNR, RSSI, hop limit and packet ID. Radio-provided metadata may be unavailable.
+
+The current receive blocks wait for one message as a value. The packet block
+returns a structured value, and a field-selector block exposes individual
+fields. Persistent event-handler blocks, including registration and removal
+of multiple handlers, remain future work.
 
 The event flow must not depend on the Blockly program continuously polling the radio.
 
@@ -395,10 +399,13 @@ As the implementation grows, additional folders and files can be introduced wher
 | Execution step limits | Implemented |
 | FastAPI backend foundation | Implemented |
 | Backend health endpoint | Implemented |
+| Blockly backend-availability Boolean block | Implemented; reports backend health, not radio connection state |
 | Local-node API | Implemented |
 | Meshtastic adapter | Implemented |
 | Controlled outgoing text-message block | Implemented |
 | Incoming text-message block | Implemented |
+| Incoming message packet and metadata blocks | Implemented |
+| Loadable Blockly example projects | Three projects in `examples/`, with a usage guide |
 | Backend message event distribution | Implemented |
 | WebSocket message delivery | Implemented |
 | Blockly event-handler registration | Not implemented; the current block waits for one message as a value |

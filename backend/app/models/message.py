@@ -8,3 +8,7 @@ class ReceivedMessage(BaseModel):
     sender_id: str | None = None
     sender: str | None = None
     channel: int | None = None
+    snr: float | None = None
+    rssi: int | None = None
+    hop_limit: int | None = None
+    packet_id: int | None = None

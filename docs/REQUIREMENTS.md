@@ -65,6 +65,9 @@ The architecture must eventually support both:
 - **FR-033** Events shall be delivered to the appropriate registered program handlers.
 - **FR-034** Event payloads shall use defined application-level data structures rather than exposing raw Meshtastic library objects to generated programs.
 - **FR-035** A user shall explicitly run a program to transmit a text message; the backend shall reject empty messages, messages over 200 UTF-8 bytes and transmissions more frequent than once per second.
+- **FR-036** Incoming text-message programs shall be able to access the message text, sender ID, sender node number, channel, SNR, RSSI, hop limit and packet ID when provided by the radio; unavailable optional metadata shall remain unavailable rather than being fabricated.
+- **FR-037** Blockly programs shall be able to use a Boolean backend-availability check in conditions; a healthy backend response shall return `true`, and an unavailable or invalid response shall return `false`. This check shall not imply that a Meshtastic radio is connected.
+- **FR-038** The repository shall provide loadable example projects and beginner-facing instructions for starting the application, loading a project, running it and understanding connection status and common errors.
 
 ### 2.5 Remaining candidate capabilities
 
@@ -106,6 +109,9 @@ The first usable prototype should demonstrate that:
 8. The frontend can request and display selected local-node information through the backend.
 9. A disconnected device or unavailable backend produces a comprehensible error rather than an application crash.
 10. A text message can be transmitted only through an explicit send block and Run action, within backend-enforced payload and rate limits; no block can change radio configuration.
+11. A running program can wait for an incoming text message and access its text and available packet metadata through the message-packet and field-selector blocks.
+12. A Blockly program can use the backend-availability Boolean block in a condition to decide whether to proceed with backend operations.
+13. A beginner can follow the example guide to load and run a provided project and find guidance for connection failures and message-sending safety.
 
 Event delivery and event-driven Blockly programs are not required to pass this initial acceptance milestone.
 

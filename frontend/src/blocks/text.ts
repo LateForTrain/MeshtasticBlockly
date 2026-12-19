@@ -34,6 +34,15 @@ const getBackendStatus = {
   helpUrl: '',
 };
 
+const isBackendAvailable = {
+  type: 'is_backend_available',
+  message0: 'Backend is available?',
+  output: 'Boolean',
+  colour: 210,
+  tooltip: 'Returns true when the backend health check succeeds. This does not indicate whether a radio is connected.',
+  helpUrl: '',
+};
+
 const getLocalNode = {
   type: 'get_local_node',
   message0: 'Get local node information',
@@ -104,6 +113,44 @@ const waitForNextMessage = {
   helpUrl: '',
 };
 
+const waitForNextPacket = {
+  type: 'wait_for_next_packet',
+  message0: 'Wait for next message packet',
+  output: null,
+  colour: 210,
+  tooltip: 'Wait for a text message and return its packet details.',
+  helpUrl: '',
+};
+
+const receivedMessageField = {
+  type: 'received_message_field',
+  message0: 'message packet %1 field %2',
+  args0: [
+    {
+      type: 'input_value',
+      name: 'PACKET',
+    },
+    {
+      type: 'field_dropdown',
+      name: 'FIELD',
+      options: [
+        ['Text', 'text'],
+        ['Sender ID', 'sender_id'],
+        ['Sender node number', 'sender'],
+        ['Channel', 'channel'],
+        ['SNR (dB)', 'snr'],
+        ['RSSI (dBm)', 'rssi'],
+        ['Hop limit', 'hop_limit'],
+        ['Packet ID', 'packet_id'],
+      ],
+    },
+  ],
+  output: null,
+  colour: 210,
+  tooltip: 'Get a field from a message packet returned by Wait for next message packet.',
+  helpUrl: '',
+};
+
 const sendMessage = {
   type: 'send_message',
   message0: 'Send text message %1',
@@ -124,12 +171,15 @@ const sendMessage = {
 export const blocks = Blockly.common.createBlockDefinitionsFromJsonArray([
   addText,
   getBackendStatus,
+  isBackendAvailable,
   getLocalNode,
   getLocalLongname,
   getLocalShortname,
   getLocalId,
   localNodeInfo,
   waitForNextMessage,
+  waitForNextPacket,
+  receivedMessageField,
   sendMessage,
 ]);
 
